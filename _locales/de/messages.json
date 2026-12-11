@@ -1,0 +1,286 @@
+{
+  "extName": {
+    "message": "IMAP StickyNote",
+    "description": "Name der Erweiterung"
+  },
+  "extDescription": {
+    "message": "Farbige Haftnotizen mit Kommentar-Diskussionen direkt an E-Mails — plattformunabhängig über IMAP synchronisiert.",
+    "description": "Beschreibung der Erweiterung"
+  },
+  "actionDefaultTitle": {
+    "message": "IMAP StickyNote",
+    "description": "Standard-Tooltip des Toolbar-Buttons"
+  },
+  "actionTitleAdd": {
+    "message": "IMAP StickyNote – Notiz hinzufügen",
+    "description": "Tooltip wenn eine E-Mail noch keine Notiz hat"
+  },
+  "actionTitleResolved": {
+    "message": "IMAP StickyNote – $PREFIX$Erledigt ($COUNT$ Kommentare)",
+    "placeholders": {
+      "prefix": { "content": "$1" },
+      "count": { "content": "$2" }
+    }
+  },
+  "actionTitleOneComment": {
+    "message": "IMAP StickyNote – $PREFIX$1 Kommentar",
+    "placeholders": {
+      "prefix": { "content": "$1" }
+    }
+  },
+  "actionTitleManyComments": {
+    "message": "IMAP StickyNote – $PREFIX$$COUNT$ Kommentare",
+    "placeholders": {
+      "prefix": { "content": "$1" },
+      "count": { "content": "$2" }
+    }
+  },
+  "colorYellow": { "message": "Gelb" },
+  "colorRed": { "message": "Rot" },
+  "colorOrange": { "message": "Orange" },
+  "colorBlue": { "message": "Blau" },
+  "colorGreen": { "message": "Grün" },
+  "colorPurple": { "message": "Lila" },
+  "catUrgent": { "message": "Dringend" },
+  "catImportant": { "message": "Wichtig" },
+  "catTodo": { "message": "Aufgabe" },
+  "catWaiting": { "message": "Rückfrage" },
+  "catApproved": { "message": "Freigabe / OK" },
+  "catIdea": { "message": "Notiz / Idee" },
+  "tagStickyNote": { "message": "📌 StickyNote" },
+  "tagStickyNoteColor": {
+    "message": "📌 StickyNote ($COLOR$)",
+    "placeholders": {
+      "color": { "content": "$1" }
+    }
+  },
+  "tagResolved": { "message": "✓ Notiz erledigt" },
+  "uiTitle": { "message": "Sticky Note" },
+  "uiAriaLabel": { "message": "IMAP StickyNote Diskussion" },
+  "uiCommentSingular": { "message": "1 Kommentar" },
+  "uiCommentPlural": {
+    "message": "$COUNT$ Kommentare",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "uiResolvedBadge": { "message": "Erledigt" },
+  "uiRefreshTitle": { "message": "Mit IMAP-Ordner aktualisieren" },
+  "uiReopen": { "message": "Wieder öffnen" },
+  "uiResolve": { "message": "✓ Erledigen" },
+  "uiReopenTitle": { "message": "Diskussion wieder öffnen" },
+  "uiResolveTitle": { "message": "Diskussion als erledigt markieren" },
+  "uiDelete": { "message": "Löschen" },
+  "uiDeleteThreadTitle": { "message": "Gesamte Notiz mit allen Kommentaren dauerhaft löschen" },
+  "uiSettingsTitle": { "message": "Einstellungen öffnen" },
+  "uiExpand": { "message": "Aufklappen ▾" },
+  "uiExpandTitle": { "message": "Diskussion aufklappen" },
+  "uiCollapseTitle": { "message": "Diskussion einklappen" },
+  "uiCloseTitle": { "message": "Schließen" },
+  "uiCloseAria": { "message": "Sticky Note schließen" },
+  "uiEmailPrefix": {
+    "message": "E-Mail: $SUBJECT$",
+    "placeholders": {
+      "subject": { "content": "$1" }
+    }
+  },
+  "uiLauncherAdd": { "message": "+ Sticky Note" },
+  "uiLauncherCount": {
+    "message": "Sticky Note ($COUNT$)",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "uiSelectMessage": { "message": "Bitte zuerst eine E-Mail auswählen, um Sticky Notes anzuzeigen." },
+  "uiStorageMessageNotice": { "message": "Dies ist eine interne IMAP-StickyNote-Speichernachricht. Wähle eine normale E-Mail aus, um Notizen anzuzeigen." },
+  "uiLoading": { "message": "Lade Sticky Notes…" },
+  "uiLoadError": { "message": "Konnte Sticky Notes nicht laden." },
+  "uiConnectionError": { "message": "Verbindungsfehler zum Hintergrunddienst." },
+  "uiActionFailed": { "message": "Aktion fehlgeschlagen." },
+  "uiCategoryLabel": { "message": "Kategorie:" },
+  "uiNoCategory": { "message": "Ohne Kategorie" },
+  "uiTeamCategorySuffix": {
+    "message": "$LABEL$ (Team)",
+    "placeholders": {
+      "label": { "content": "$1" }
+    }
+  },
+  "uiColorGroupAria": { "message": "Notizfarbe wählen" },
+  "uiColorTooltip": {
+    "message": "Farbe: $COLOR$",
+    "placeholders": {
+      "color": { "content": "$1" }
+    }
+  },
+  "uiColorAria": {
+    "message": "Farbe $COLOR$",
+    "placeholders": {
+      "color": { "content": "$1" }
+    }
+  },
+  "uiDeleteThreadConfirmOne": { "message": "Gesamte Notiz (1 Kommentar) dauerhaft aus IMAP löschen?" },
+  "uiDeleteThreadConfirmMany": {
+    "message": "Gesamte Notiz ($COUNT$ Kommentare) dauerhaft aus IMAP löschen?",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "uiDeleteConfirmAria": { "message": "Notiz löschen bestätigen" },
+  "uiConfirmDeleteYes": { "message": "Ja, löschen" },
+  "uiDeleting": { "message": "Löscht…" },
+  "uiCancel": { "message": "Abbrechen" },
+  "uiResolvedBy": {
+    "message": "Erledigt von $NAME$ ($TIME$)",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "time": { "content": "$2" }
+    }
+  },
+  "uiSyncHint": {
+    "message": "Sync-Tipp: Rechtsklick auf den IMAP-Ordner „$FOLDER$“ → Eigenschaften → „Diesen Ordner auf neue Nachrichten überprüfen“ aktivieren, damit Kommentare von Kollegen automatisch erscheinen.",
+    "placeholders": {
+      "folder": { "content": "$1" }
+    }
+  },
+  "uiDismissHintTitle": { "message": "Hinweis ausblenden" },
+  "uiEmptyPrompt": { "message": "Noch keine Kommentare an dieser E-Mail. Wähle optional Kategorie & Farbe und starte eine über IMAP geteilte Diskussion." },
+  "uiJustNow": { "message": "gerade eben" },
+  "uiEdited": { "message": "(bearbeitet)" },
+  "uiEditedTooltip": {
+    "message": "Bearbeitet: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "uiDeletePrompt": { "message": "Löschen?" },
+  "uiYes": { "message": "Ja" },
+  "uiNo": { "message": "Nein" },
+  "uiEditCommentTitle": { "message": "Kommentar bearbeiten" },
+  "uiDeleteCommentTitle": { "message": "Kommentar löschen" },
+  "uiEditShortcutHint": { "message": "Enter zum Speichern · Esc zum Abbrechen" },
+  "uiSave": { "message": "Speichern" },
+  "uiSaving": { "message": "Speichert…" },
+  "uiComposerReplyAria": { "message": "Antwort zur Diskussion hinzufügen" },
+  "uiComposerNewAria": { "message": "Neuen Sticky-Note-Kommentar schreiben" },
+  "uiComposerReplyPlaceholder": {
+    "message": "Antworten als $NAME$…",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "uiComposerNewPlaceholder": {
+    "message": "Notiz schreiben als $NAME$…",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "uiYou": { "message": "Du" },
+  "uiComposerShortcutHint": { "message": "Enter senden · Shift+Enter Umbruch" },
+  "uiSyncing": { "message": "Synchronisiere…" },
+  "uiReplyBtn": { "message": "Antworten" },
+  "uiCommentBtn": { "message": "Kommentieren" },
+  "uiUnknownAuthor": { "message": "Unbekannt" },
+  "uiNoSubject": { "message": "(Kein Betreff)" },
+  "errEmptyComment": { "message": "Kommentar darf nicht leer sein." },
+  "errCommentNotFound": { "message": "Der Kommentar wurde nicht gefunden (evtl. bereits gelöscht)." },
+  "errAccountNotFound": {
+    "message": "Konto „$ID$“ wurde nicht gefunden.",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "errFolderCreate": {
+    "message": "Ordner „$FOLDER$“ konnte nicht angelegt werden: $ERROR$",
+    "placeholders": {
+      "folder": { "content": "$1" },
+      "error": { "content": "$2" }
+    }
+  },
+  "errImapImport": {
+    "message": "IMAP-Import fehlgeschlagen: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "errTimeout": {
+    "message": "Zeitüberschreitung nach $SECONDS$s bei „$OP$“. Prüfe die IMAP-Verbindung oder das Diagnose-Log in den Einstellungen.",
+    "placeholders": {
+      "seconds": { "content": "$1" },
+      "op": { "content": "$2" }
+    }
+  },
+  "errUnknown": { "message": "Unbekannter Fehler." },
+  "optPageTitle": { "message": "IMAP StickyNote – Einstellungen" },
+  "optSubtitle": { "message": "Farbige Haftnotizen & Kommentar-Diskussionen direkt über IMAP synchronisiert." },
+  "optSectionDisplay": { "message": "Darstellung in Thunderbird" },
+  "optDisplayModeLabel": { "message": "Wo sollen Sticky Notes angezeigt werden?" },
+  "optDisplayModeBoth": { "message": "Direkt in der E-Mail und als Toolbar-Button (Empfohlen)" },
+  "optDisplayModeInline": { "message": "Nur direkt in der E-Mail" },
+  "optDisplayModePopup": { "message": "Nur über den Toolbar-Button (Popup)" },
+  "optDisplayModeHelp": { "message": "Im kombinierten Modus erscheinen vorhandene Notizen sofort in der E-Mail und der Toolbar-Button zeigt zusätzlich einen Zähler." },
+  "optInlineBehaviorLabel": { "message": "Verhalten der Inline-Anzeige" },
+  "optInlineBehaviorWhenNotes": { "message": "Automatisch anzeigen, sobald Kommentare existieren" },
+  "optInlineBehaviorCollapsed": { "message": "Bei Kommentaren zuerst eingeklappt als gelbe Leiste anzeigen" },
+  "optInlineBehaviorAlways": { "message": "Immer in jeder E-Mail anzeigen" },
+  "optInlinePositionLabel": { "message": "Position der Haftnotiz in der E-Mail" },
+  "optInlinePositionTop": { "message": "Oben über dem E-Mail-Inhalt" },
+  "optInlinePositionFloating": { "message": "Schwebender Haftzettel (oben rechts)" },
+  "optCollapseResolved": { "message": "Erledigte Diskussionen in der E-Mail automatisch einklappen" },
+  "optPopupNotice": { "message": "Im reinen Popup-Modus trotzdem eine dezente 1-Zeilen-Hinweis-Leiste in E-Mails mit vorhandenen Notizen einblenden" },
+  "optSectionColors": { "message": "Farben & Kategorien (Priorität)" },
+  "optDefaultColorLabel": { "message": "Standardfarbe für neue Sticky Notes" },
+  "optColorYellowDefault": { "message": "Gelb (Standard)" },
+  "optColorRedUrgent": { "message": "Rot (Dringend)" },
+  "optColorOrangeImportant": { "message": "Orange (Wichtig)" },
+  "optColorBlueInfo": { "message": "Blau (Info / Rückfrage)" },
+  "optColorGreenOk": { "message": "Grün (Freigabe / OK)" },
+  "optColorPurpleIdea": { "message": "Lila (Idee / Planung)" },
+  "optCategoriesLabel": { "message": "Kategorien & zugeordnete Farben" },
+  "optCategoriesHelp": { "message": "Beim Auswählen einer Kategorie im Sticky Note wird automatisch die zugeordnete Farbe übernommen (kann jederzeit manuell geändert werden). Namen und Farben werden per IMAP im Team geteilt." },
+  "optCategoryPlaceholder": { "message": "Kategoriename (z. B. Dringend)" },
+  "optCategoryNameAria": { "message": "Kategoriename" },
+  "optCategoryColorAria": { "message": "Kategoriefarbe" },
+  "optRemoveCategoryTitle": { "message": "Kategorie entfernen" },
+  "optAddCategoryBtn": { "message": "+ Kategorie hinzufügen" },
+  "optSectionImap": { "message": "IMAP-Synchronisation & Identität" },
+  "optFolderNameLabel": { "message": "Name des IMAP-Notizordners" },
+  "optFolderNameHelp": { "message": "Alle Teammitglieder, die Notizen teilen möchten, müssen denselben Ordnernamen nutzen (Standard: StickyNotes). Der Ordner wird beim ersten Kommentar automatisch im jeweiligen IMAP-Konto angelegt." },
+  "optAuthorNameLabel": { "message": "Anzeigename für eigene Kommentare (optional)" },
+  "optAuthorNamePlaceholder": { "message": "Leer lassen = Name der Thunderbird-Identität" },
+  "optAuthorNameHelp": { "message": "Besonders hilfreich bei gemeinsamen Postfächern (z. B. info@firma.de), damit Kollegen sehen, wer welchen Kommentar geschrieben hat." },
+  "optSyncIntervalLabel": { "message": "Automatische Aktualisierung geöffneter E-Mails (Minuten)" },
+  "optSyncIntervalHelp": { "message": "0 deaktiviert das Intervall (Aktualisierung erfolgt weiterhin per IMAP-Push oder ↻-Button)." },
+  "optAutoTag": { "message": "E-Mails mit Notizen automatisch in der Nachrichtenliste mit einem farblich passenden Schlagwort markieren (z. B. 📌 Dringend oder 📌 StickyNote — auch für Notizen von Kollegen per IMAP)" },
+  "optTagResolved": { "message": "Auch erledigte Diskussionen in der Nachrichtenliste markieren (✓ Notiz erledigt)" },
+  "optReconcileBtn": { "message": "Markierungen in allen Konten jetzt abgleichen" },
+  "optReconcileHelp": { "message": "Gleicht alle vorhandenen Notizen aus dem IMAP-Ordner mit den E-Mails in deiner Nachrichtenliste ab (funktioniert auch bei Mailservern ohne IMAP-Keyword-Sync)." },
+  "optSectionTeamTip": { "message": "Wichtiger Tipp für Live-Sync im Team" },
+  "optTeamTipIntro": { "message": "Thunderbird prüft bei IMAP-Konten standardmäßig oft nur den Posteingang automatisch auf neue Einträge. Damit neue Kommentare von anderen Benutzern ohne manuelles Klicken erscheinen:" },
+  "optTeamTipStep1": { "message": "Erstelle einen ersten Kommentar (dadurch wird der Ordner StickyNotes im IMAP-Konto angelegt)." },
+  "optTeamTipStep2": { "message": "Klicke mit rechts auf den Ordner StickyNotes → Eigenschaften." },
+  "optTeamTipStep3": { "message": "Aktiviere „Diesen Ordner auf neue Nachrichten überprüfen“." },
+  "optSaveBtn": { "message": "Einstellungen speichern" },
+  "optResetBtn": { "message": "Zurücksetzen" },
+  "optStatusSaved": { "message": "Einstellungen gespeichert." },
+  "optStatusSaveError": { "message": "Fehler beim Speichern." },
+  "optStatusReset": { "message": "Auf Standardwerte zurückgesetzt." },
+  "optStatusReconciling": { "message": "Gleiche Markierungen ab…" },
+  "optStatusReconcileDone": {
+    "message": "Abgleich fertig: $TAGGED$ markiert, $CLEARED$ bereinigt ($THREADS$ Notiz-Threads).",
+    "placeholders": {
+      "tagged": { "content": "$1" },
+      "cleared": { "content": "$2" },
+      "threads": { "content": "$3" }
+    }
+  },
+  "optStatusReconcileError": { "message": "Abgleich fehlgeschlagen." },
+  "optSectionDebug": { "message": "Diagnose-Log" },
+  "optDebugHelp": { "message": "Protokolliert die letzten Schritte bei IMAP-Ordnerzugriff und Speichervorgängen (nur lokal gespeichert) – hilfreich bei Server-Problemen." },
+  "optDebugEmpty": { "message": "(Noch keine Diagnose-Einträge vorhanden)" },
+  "optDebugRefresh": { "message": "Aktualisieren" },
+  "optDebugCopy": { "message": "Log kopieren" },
+  "optDebugClear": { "message": "Leeren" },
+  "optStatusLogCopied": { "message": "Diagnose-Log in die Zwischenablage kopiert." },
+  "optStatusLogCopyManual": { "message": "Bitte den Log-Text manuell markieren und kopieren." },
+  "optStatusLogCleared": { "message": "Diagnose-Log geleert." }
+}

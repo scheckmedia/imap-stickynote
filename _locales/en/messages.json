@@ -1,0 +1,286 @@
+{
+  "extName": {
+    "message": "IMAP StickyNote",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Color-coded sticky notes with comment discussions attached to emails — synced natively across devices and teams via IMAP.",
+    "description": "Extension description"
+  },
+  "actionDefaultTitle": {
+    "message": "IMAP StickyNote",
+    "description": "Default toolbar button tooltip"
+  },
+  "actionTitleAdd": {
+    "message": "IMAP StickyNote – Add note",
+    "description": "Tooltip when email has no notes"
+  },
+  "actionTitleResolved": {
+    "message": "IMAP StickyNote – $PREFIX$Resolved ($COUNT$ comments)",
+    "placeholders": {
+      "prefix": { "content": "$1" },
+      "count": { "content": "$2" }
+    }
+  },
+  "actionTitleOneComment": {
+    "message": "IMAP StickyNote – $PREFIX$1 comment",
+    "placeholders": {
+      "prefix": { "content": "$1" }
+    }
+  },
+  "actionTitleManyComments": {
+    "message": "IMAP StickyNote – $PREFIX$$COUNT$ comments",
+    "placeholders": {
+      "prefix": { "content": "$1" },
+      "count": { "content": "$2" }
+    }
+  },
+  "colorYellow": { "message": "Yellow" },
+  "colorRed": { "message": "Red" },
+  "colorOrange": { "message": "Orange" },
+  "colorBlue": { "message": "Blue" },
+  "colorGreen": { "message": "Green" },
+  "colorPurple": { "message": "Purple" },
+  "catUrgent": { "message": "Urgent" },
+  "catImportant": { "message": "Important" },
+  "catTodo": { "message": "To-Do" },
+  "catWaiting": { "message": "Question" },
+  "catApproved": { "message": "Approved / OK" },
+  "catIdea": { "message": "Note / Idea" },
+  "tagStickyNote": { "message": "📌 StickyNote" },
+  "tagStickyNoteColor": {
+    "message": "📌 StickyNote ($COLOR$)",
+    "placeholders": {
+      "color": { "content": "$1" }
+    }
+  },
+  "tagResolved": { "message": "✓ Note resolved" },
+  "uiTitle": { "message": "Sticky Note" },
+  "uiAriaLabel": { "message": "IMAP StickyNote discussion" },
+  "uiCommentSingular": { "message": "1 comment" },
+  "uiCommentPlural": {
+    "message": "$COUNT$ comments",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "uiResolvedBadge": { "message": "Resolved" },
+  "uiRefreshTitle": { "message": "Refresh from IMAP folder" },
+  "uiReopen": { "message": "Reopen" },
+  "uiResolve": { "message": "✓ Resolve" },
+  "uiReopenTitle": { "message": "Reopen discussion" },
+  "uiResolveTitle": { "message": "Mark discussion as resolved" },
+  "uiDelete": { "message": "Delete" },
+  "uiDeleteThreadTitle": { "message": "Permanently delete entire note and all comments" },
+  "uiSettingsTitle": { "message": "Open settings" },
+  "uiExpand": { "message": "Expand ▾" },
+  "uiExpandTitle": { "message": "Expand discussion" },
+  "uiCollapseTitle": { "message": "Collapse discussion" },
+  "uiCloseTitle": { "message": "Close" },
+  "uiCloseAria": { "message": "Close sticky note" },
+  "uiEmailPrefix": {
+    "message": "Email: $SUBJECT$",
+    "placeholders": {
+      "subject": { "content": "$1" }
+    }
+  },
+  "uiLauncherAdd": { "message": "+ Sticky Note" },
+  "uiLauncherCount": {
+    "message": "Sticky Note ($COUNT$)",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "uiSelectMessage": { "message": "Please select an email first to view or add sticky notes." },
+  "uiStorageMessageNotice": { "message": "This is an internal IMAP StickyNote storage message. Select a regular email to view notes." },
+  "uiLoading": { "message": "Loading sticky notes…" },
+  "uiLoadError": { "message": "Could not load sticky notes." },
+  "uiConnectionError": { "message": "Connection error to background service." },
+  "uiActionFailed": { "message": "Action failed." },
+  "uiCategoryLabel": { "message": "Category:" },
+  "uiNoCategory": { "message": "No category" },
+  "uiTeamCategorySuffix": {
+    "message": "$LABEL$ (Team)",
+    "placeholders": {
+      "label": { "content": "$1" }
+    }
+  },
+  "uiColorGroupAria": { "message": "Choose note color" },
+  "uiColorTooltip": {
+    "message": "Color: $COLOR$",
+    "placeholders": {
+      "color": { "content": "$1" }
+    }
+  },
+  "uiColorAria": {
+    "message": "Color $COLOR$",
+    "placeholders": {
+      "color": { "content": "$1" }
+    }
+  },
+  "uiDeleteThreadConfirmOne": { "message": "Permanently delete entire note (1 comment) from IMAP?" },
+  "uiDeleteThreadConfirmMany": {
+    "message": "Permanently delete entire note ($COUNT$ comments) from IMAP?",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "uiDeleteConfirmAria": { "message": "Confirm note deletion" },
+  "uiConfirmDeleteYes": { "message": "Yes, delete" },
+  "uiDeleting": { "message": "Deleting…" },
+  "uiCancel": { "message": "Cancel" },
+  "uiResolvedBy": {
+    "message": "Resolved by $NAME$ ($TIME$)",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "time": { "content": "$2" }
+    }
+  },
+  "uiSyncHint": {
+    "message": "Sync tip: Right-click IMAP folder \"$FOLDER$\" → Properties → enable \"When getting new messages for this account, always check this folder\" so teammate comments appear automatically.",
+    "placeholders": {
+      "folder": { "content": "$1" }
+    }
+  },
+  "uiDismissHintTitle": { "message": "Dismiss tip" },
+  "uiEmptyPrompt": { "message": "No comments on this email yet. Optionally choose a category & color and start a discussion shared via IMAP." },
+  "uiJustNow": { "message": "just now" },
+  "uiEdited": { "message": "(edited)" },
+  "uiEditedTooltip": {
+    "message": "Edited: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "uiDeletePrompt": { "message": "Delete?" },
+  "uiYes": { "message": "Yes" },
+  "uiNo": { "message": "No" },
+  "uiEditCommentTitle": { "message": "Edit comment" },
+  "uiDeleteCommentTitle": { "message": "Delete comment" },
+  "uiEditShortcutHint": { "message": "Enter to save · Esc to cancel" },
+  "uiSave": { "message": "Save" },
+  "uiSaving": { "message": "Saving…" },
+  "uiComposerReplyAria": { "message": "Add reply to discussion" },
+  "uiComposerNewAria": { "message": "Write a new sticky note comment" },
+  "uiComposerReplyPlaceholder": {
+    "message": "Reply as $NAME$…",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "uiComposerNewPlaceholder": {
+    "message": "Write note as $NAME$…",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "uiYou": { "message": "You" },
+  "uiComposerShortcutHint": { "message": "Enter to send · Shift+Enter for newline" },
+  "uiSyncing": { "message": "Syncing…" },
+  "uiReplyBtn": { "message": "Reply" },
+  "uiCommentBtn": { "message": "Comment" },
+  "uiUnknownAuthor": { "message": "Unknown" },
+  "uiNoSubject": { "message": "(No subject)" },
+  "errEmptyComment": { "message": "Comment cannot be empty." },
+  "errCommentNotFound": { "message": "Comment was not found (it may have already been deleted)." },
+  "errAccountNotFound": {
+    "message": "Account \"$ID$\" was not found.",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "errFolderCreate": {
+    "message": "Could not create folder \"$FOLDER$\": $ERROR$",
+    "placeholders": {
+      "folder": { "content": "$1" },
+      "error": { "content": "$2" }
+    }
+  },
+  "errImapImport": {
+    "message": "IMAP import failed: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "errTimeout": {
+    "message": "Timed out after $SECONDS$s during \"$OP$\". Check your IMAP connection or the Diagnostic Log in Settings.",
+    "placeholders": {
+      "seconds": { "content": "$1" },
+      "op": { "content": "$2" }
+    }
+  },
+  "errUnknown": { "message": "Unknown error." },
+  "optPageTitle": { "message": "IMAP StickyNote – Settings" },
+  "optSubtitle": { "message": "Color-coded sticky notes & comment discussions synced natively via IMAP." },
+  "optSectionDisplay": { "message": "Display in Thunderbird" },
+  "optDisplayModeLabel": { "message": "Where should sticky notes be displayed?" },
+  "optDisplayModeBoth": { "message": "Inline inside the email and as toolbar button (Recommended)" },
+  "optDisplayModeInline": { "message": "Inline inside the email only" },
+  "optDisplayModePopup": { "message": "Toolbar button (popup) only" },
+  "optDisplayModeHelp": { "message": "In combined mode, existing notes appear immediately inside the email and the toolbar button also shows a counter badge." },
+  "optInlineBehaviorLabel": { "message": "Inline display behavior" },
+  "optInlineBehaviorWhenNotes": { "message": "Show automatically when comments exist" },
+  "optInlineBehaviorCollapsed": { "message": "Start collapsed as a compact bar when comments exist" },
+  "optInlineBehaviorAlways": { "message": "Always show in every email" },
+  "optInlinePositionLabel": { "message": "Sticky note position inside the email" },
+  "optInlinePositionTop": { "message": "Top of the email content" },
+  "optInlinePositionFloating": { "message": "Floating sticky card (top right)" },
+  "optCollapseResolved": { "message": "Automatically collapse resolved discussions inside emails" },
+  "optPopupNotice": { "message": "In popup-only mode, still show a subtle 1-line notice strip on emails that have notes" },
+  "optSectionColors": { "message": "Colors & Categories (Priority)" },
+  "optDefaultColorLabel": { "message": "Default color for new sticky notes" },
+  "optColorYellowDefault": { "message": "Yellow (Default)" },
+  "optColorRedUrgent": { "message": "Red (Urgent)" },
+  "optColorOrangeImportant": { "message": "Orange (Important)" },
+  "optColorBlueInfo": { "message": "Blue (Info / Question)" },
+  "optColorGreenOk": { "message": "Green (Approved / OK)" },
+  "optColorPurpleIdea": { "message": "Purple (Idea / Planning)" },
+  "optCategoriesLabel": { "message": "Categories & assigned colors" },
+  "optCategoriesHelp": { "message": "Selecting a category automatically applies its assigned color (you can still override the color manually anytime). Category names and colors sync across your team via IMAP." },
+  "optCategoryPlaceholder": { "message": "Category name (e.g. Urgent)" },
+  "optCategoryNameAria": { "message": "Category name" },
+  "optCategoryColorAria": { "message": "Category color" },
+  "optRemoveCategoryTitle": { "message": "Remove category" },
+  "optAddCategoryBtn": { "message": "+ Add category" },
+  "optSectionImap": { "message": "IMAP Synchronization & Identity" },
+  "optFolderNameLabel": { "message": "IMAP notes folder name" },
+  "optFolderNameHelp": { "message": "All team members sharing notes must use the same folder name (default: StickyNotes). The folder is created automatically in each IMAP account on the first comment." },
+  "optAuthorNameLabel": { "message": "Display name for your comments (optional)" },
+  "optAuthorNamePlaceholder": { "message": "Leave empty to use Thunderbird account identity" },
+  "optAuthorNameHelp": { "message": "Especially useful for shared mailboxes (e.g. info@company.com) so teammates know who wrote each comment." },
+  "optSyncIntervalLabel": { "message": "Auto-refresh interval for open emails (minutes)" },
+  "optSyncIntervalHelp": { "message": "Set to 0 to disable periodic polling (updates still happen via IMAP push or the ↻ button)." },
+  "optAutoTag": { "message": "Automatically mark emails with notes in the message list using color-coded tags (e.g. 📌 Urgent or 📌 StickyNote — including synced notes from teammates)" },
+  "optTagResolved": { "message": "Also keep a tag on resolved discussions in the message list (✓ Note resolved)" },
+  "optReconcileBtn": { "message": "Reconcile message-list tags across all accounts now" },
+  "optReconcileHelp": { "message": "Matches all notes in the IMAP folder against emails in your message list (works even on IMAP servers that do not sync custom keywords)." },
+  "optSectionTeamTip": { "message": "Important tip for live team sync" },
+  "optTeamTipIntro": { "message": "By default, Thunderbird often checks only the Inbox automatically for new IMAP messages. To see teammate comments automatically without clicking refresh:" },
+  "optTeamTipStep1": { "message": "Create your first comment (this creates the StickyNotes folder in your IMAP account)." },
+  "optTeamTipStep2": { "message": "Right-click the StickyNotes folder → Properties." },
+  "optTeamTipStep3": { "message": "Enable \"When getting new messages for this account, always check this folder\"." },
+  "optSaveBtn": { "message": "Save settings" },
+  "optResetBtn": { "message": "Reset to defaults" },
+  "optStatusSaved": { "message": "Settings saved." },
+  "optStatusSaveError": { "message": "Error saving settings." },
+  "optStatusReset": { "message": "Reset to default values." },
+  "optStatusReconciling": { "message": "Reconciling tags…" },
+  "optStatusReconcileDone": {
+    "message": "Done: $TAGGED$ tagged, $CLEARED$ cleared ($THREADS$ note threads).",
+    "placeholders": {
+      "tagged": { "content": "$1" },
+      "cleared": { "content": "$2" },
+      "threads": { "content": "$3" }
+    }
+  },
+  "optStatusReconcileError": { "message": "Tag reconciliation failed." },
+  "optSectionDebug": { "message": "Diagnostic Log" },
+  "optDebugHelp": { "message": "Records recent IMAP folder and save steps locally — helpful when troubleshooting mail server quirks." },
+  "optDebugEmpty": { "message": "(No diagnostic entries yet)" },
+  "optDebugRefresh": { "message": "Refresh" },
+  "optDebugCopy": { "message": "Copy log" },
+  "optDebugClear": { "message": "Clear" },
+  "optStatusLogCopied": { "message": "Diagnostic log copied to clipboard." },
+  "optStatusLogCopyManual": { "message": "Please select and copy the log text manually." },
+  "optStatusLogCleared": { "message": "Diagnostic log cleared." }
+}

@@ -1,6 +1,6 @@
 {
   "name": "imap-stickynote",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Thunderbird MailExtension for IMAP-synchronized sticky note discussions attached to emails.",
   "license": "MIT",
   "author": "Tobias Scheck (scheckmedia)",

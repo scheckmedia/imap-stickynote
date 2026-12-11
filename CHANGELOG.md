@@ -1,46 +1,52 @@
 # Changelog
 
-Alle nennenswerten Änderungen an **IMAP StickyNote** werden hier dokumentiert.
+All notable changes to **IMAP StickyNote** are documented in this file.
+
+## [1.4.0] - 2026-12-11
+### Added
+- Full internationalization (`_locales/en` and `_locales/de`) using Thunderbird's native `browser.i18n` API (`default_locale: "en"`), including locale-aware relative/exact timestamps and localized default categories.
+- English documentation (`README.md`, `docs/architecture.md`, `docs/imap-team-setup.md`, `CONTRIBUTING.md`) and English preview artwork.
+- Automated locale parity validation in `scripts/check.mjs` and `tests/i18n.test.mjs`.
 
 ## [1.3.0] - 2026-12-11
 ### Added
-- **„Löschen“-Button im Sticky-Note-Header** mit 2-Stufen-Bestätigung, um eine gesamte Notiz-Diskussion (alle Kommentare, Status-Einträge & Schlagwort) dauerhaft aus IMAP zu entfernen.
+- **Delete** button in the sticky note header with 2-step inline confirmation to permanently delete an entire note thread (all comments, metadata, and message-list tag) from IMAP.
 
 ## [1.2.6] - 2026-12-11
 ### Fixed
-- **Antworten / Bearbeiten direkt in der E-Mail-Ansicht:** Umgeht Thunderbirds Phishing-Schutz für HTML-`<form>`-Submits im Nachrichtenfenster durch direkte `click`-/`keydown`-Handler.
+- Replying and editing comments directly inside the email display pane now work reliably by invoking submit handlers directly on `click`/`keydown` (bypassing Thunderbird's email `<form>` submit block).
 
 ## [1.2.5] - 2026-12-11
 ### Fixed
-- Fehlende Manifest-V3-Permission `"messagesTagsList"` ergänzt, sodass farbige `📌 StickyNote`-/`📌 <Kategorie>`-Schlagwörter zuverlässig angelegt, aktualisiert und angezeigt werden.
+- Added missing MV3 `"messagesTagsList"` permission in `manifest.json` so color-coded `📌 StickyNote` / `📌 <Category>` tags are created, upgraded, and displayed reliably.
 
 ## [1.2.4] - 2026-12-11
 ### Fixed
-- **Automatische `INBOX.`-Namespace-Erkennung:** Erkennt IMAP-Konten mit Spezialordnern unterhalb von `INBOX` automatisch und legt `StickyNotes` ohne Wartezeit direkt unter `INBOX` an (inkl. 5-Sekunden-Fallback-Timeout).
+- Automatic `INBOX.`-namespace detection for IMAP accounts whose special folders live inside `INBOX`, creating `StickyNotes` directly under `INBOX` without waiting on a hanging root `CREATE`.
 
 ## [1.2.3] - 2026-12-11
 ### Fixed
-- Race Condition beim gleichzeitigen Registrieren des `messageDisplay`-Scripts beim Thunderbird-Start (`onStartup` + Event-Page-Wakeup) behoben.
+- Deduplicated concurrent `scripting.messageDisplay.registerScripts()` calls on Thunderbird startup.
 
 ## [1.2.2] - 2026-12-11
 ### Added
-- Persistentes **Diagnose-Log** in den Einstellungen (mit Kopieren/Leeren-Buttons).
-- Timeouts und Fallbacks für `folders.create` und `messages.import` sowie non-blocking Tab-Broadcasts nach dem Speichern.
+- Persistent local **Diagnostic Log** in Settings with Copy/Refresh/Clear buttons.
+- Timeouts and fallbacks for `folders.create` and `messages.import`, plus non-blocking tab broadcasts after saving.
 
 ## [1.2.1] - 2026-12-11
 ### Added
-- Schließen-Button (`×`) im Header des Sticky-Note-Fensters (schließt das Popup bzw. blendet den Inline-Zettel für die aktuelle E-Mail aus).
+- Close button (`×`) in the sticky note header (closes the toolbar popup or hides the inline note for the current email).
 
 ## [1.2.0] - 2026-12-11
 ### Added
-- Kategorie-spezifische, farbige Schlagwörter (`📌 Dringend`, `📌 StickyNote`, optional `✓ Notiz erledigt`).
-- Automatischer konto-weiter Markierungsabgleich (`reconcileAccountTags`) auch für IMAP-Server ohne Custom-Keyword-Sync.
-- Optionale 1-Zeilen-Hinweis-Leiste im reinen Popup-Modus.
+- Category-aware color-coded message-list tags (`📌 Urgent`, `📌 StickyNote`, optional `✓ Note resolved`).
+- Account-wide tag reconciliation (`reconcileAccountTags`) for IMAP servers without custom IMAP keyword sync.
+- Optional 1-line notice strip inside emails when using popup-only mode.
 
 ## [1.1.0] - 2026-12-11
 ### Added
-- 6 Sticky-Note-Farben (Gelb, Rot, Orange, Blau, Grün, Lila) und anpassbare Prioritäts-Kategorien mit IMAP-Synchronisation, farblich passenden Badges und Einstellungen.
+- 6 sticky note colors (Yellow, Red, Orange, Blue, Green, Purple) and customizable priority categories synced via IMAP.
 
 ## [1.0.0] - 2026-12-11
 ### Added
-- Erste Version: Plattformunabhängige Thunderbird-MV3-Erweiterung für gelbe Sticky-Note-Diskussionen mit konfliktfreiem IMAP-Sync, Shadow-DOM-Inline-Ansicht, Toolbar-Popup und Einstellungsseite.
+- Initial release: cross-platform Thunderbird MV3 MailExtension for threaded sticky note discussions synced over IMAP, with Shadow DOM inline view, toolbar popup, and settings page.

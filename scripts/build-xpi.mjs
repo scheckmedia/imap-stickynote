@@ -17,7 +17,7 @@ const outFile = path.join(distDir, `imap-stickynote-${manifest.version}.xpi`);
 mkdirSync(distDir, { recursive: true });
 rmSync(outFile, { force: true });
 
-execFileSync("zip", ["-r", "-q", outFile, "manifest.json", "icons", "src"], {
+execFileSync("zip", ["-r", "-q", outFile, "manifest.json", "_locales", "icons", "src"], {
   cwd: rootDir,
   stdio: "inherit"
 });

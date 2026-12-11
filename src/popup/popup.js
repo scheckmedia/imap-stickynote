@@ -2,10 +2,15 @@
  * Toolbar popup controller for IMAP StickyNote (messageDisplayAction).
  */
 
+import { getUiLocale, t, translateDom } from "../shared/i18n.js";
+
 const ui = globalThis.ImapStickyNoteUI;
 const mountPoint = document.getElementById("popup-root");
 
 async function initPopup() {
+  document.documentElement.lang = getUiLocale();
+  translateDom(document);
+
   if (!ui || !mountPoint) return;
 
   // Inject the shared sticky-note stylesheet once into popup document
@@ -35,10 +40,10 @@ async function initPopup() {
     if (res?.ok && res.context) {
       widget.setContext(res.context);
     } else {
-      mountPoint.textContent = res?.error || "Konnte Sticky Notes nicht laden.";
+      mountPoint.textContent = res?.error || t("uiLoadError");
     }
   } catch (err) {
-    mountPoint.textContent = err?.message || "Verbindungsfehler.";
+    mountPoint.textContent = err?.message || t("uiConnectionError");
   }
 }
 

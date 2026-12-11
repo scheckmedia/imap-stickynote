@@ -25,6 +25,48 @@ if (manifest.version !== pkg.version) {
     `Version mismatch: manifest.json (${manifest.version}) !== package.json (${pkg.version})`
   );
 }
+if (!manifest.default_locale) {
+  throw new Error("manifest.json must declare default_locale");
+}
+
+// Validate _locales directory & 100% key parity across all locales
+const localesDir = path.join(rootDir, "_locales");
+if (!existsSync(localesDir)) {
+  throw new Error("Missing _locales directory");
+}
+const localeNames = readdirSync(localesDir).filter((name) =>
+  statSync(path.join(localesDir, name)).isDirectory()
+);
+if (!localeNames.includes(manifest.default_locale)) {
+  throw new Error(`Default locale "${manifest.default_locale}" missing in _locales/`);
+}
+
+const localeCatalogs = new Map();
+for (const loc of localeNames) {
+  const msgPath = path.join(localesDir, loc, "messages.json");
+  if (!existsSync(msgPath)) {
+    throw new Error(`Missing messages.json for locale "${loc}"`);
+  }
+  const parsed = JSON.parse(readFileSync(msgPath, "utf8"));
+  for (const [key, entry] of Object.entries(parsed)) {
+    if (!entry || typeof entry.message !== "string" || !entry.message.trim()) {
+      throw new Error(`Locale "${loc}" key "${key}" has an empty or invalid message`);
+    }
+  }
+  localeCatalogs.set(loc, parsed);
+}
+
+const defaultKeys = Object.keys(localeCatalogs.get(manifest.default_locale)).sort();
+for (const [loc, catalog] of localeCatalogs.entries()) {
+  const locKeys = Object.keys(catalog).sort();
+  const missing = defaultKeys.filter((k) => !(k in catalog));
+  const extra = locKeys.filter((k) => !(k in localeCatalogs.get(manifest.default_locale)));
+  if (missing.length > 0 || extra.length > 0) {
+    throw new Error(
+      `Locale "${loc}" key mismatch vs "${manifest.default_locale}": missing=[${missing.join(", ")}] extra=[${extra.join(", ")}]`
+    );
+  }
+}
 
 const referencedPaths = [
   ...Object.values(manifest.icons || {}),
@@ -67,5 +109,5 @@ for (const file of jsFiles) {
 }
 
 console.log(
-  `Check passed: manifest v${manifest.version}, ${referencedPaths.length} manifest assets, ${jsFiles.length} JS/MJS files syntax-valid.`
+  `Check passed: manifest v${manifest.version}, ${localeNames.length} locales (${localeNames.join(", ")}, ${defaultKeys.length} keys each), ${referencedPaths.length} manifest assets, ${jsFiles.length} JS/MJS files syntax-valid.`
 );

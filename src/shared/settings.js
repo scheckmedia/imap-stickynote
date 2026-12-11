@@ -3,6 +3,8 @@
  * for IMAP StickyNote.
  */
 
+import { t } from "./i18n.js";
+
 export const SETTINGS_STORAGE_KEY = "imapStickyNoteSettings";
 export const DISMISSED_SYNC_HINT_KEY = "imapStickyNoteDismissedSyncHint";
 
@@ -16,22 +18,33 @@ export const VALID_NOTE_COLORS = Object.freeze([
 ]);
 
 export const NOTE_COLOR_META = Object.freeze({
-  yellow: { label: "Gelb", badgeBg: "#b45309", tagColor: "#eab308", swatch: "#facc15" },
-  red: { label: "Rot", badgeBg: "#dc2626", tagColor: "#ef4444", swatch: "#f87171" },
-  orange: { label: "Orange", badgeBg: "#ea580c", tagColor: "#f97316", swatch: "#fb923c" },
-  blue: { label: "Blau", badgeBg: "#0284c7", tagColor: "#3b82f6", swatch: "#60a5fa" },
-  green: { label: "Grün", badgeBg: "#16a34a", tagColor: "#22c55e", swatch: "#4ade80" },
-  purple: { label: "Lila", badgeBg: "#9333ea", tagColor: "#a855f7", swatch: "#c084fc" }
+  yellow: { labelKey: "colorYellow", label: "Yellow", badgeBg: "#b45309", tagColor: "#eab308", swatch: "#facc15" },
+  red: { labelKey: "colorRed", label: "Red", badgeBg: "#dc2626", tagColor: "#ef4444", swatch: "#f87171" },
+  orange: { labelKey: "colorOrange", label: "Orange", badgeBg: "#ea580c", tagColor: "#f97316", swatch: "#fb923c" },
+  blue: { labelKey: "colorBlue", label: "Blue", badgeBg: "#0284c7", tagColor: "#3b82f6", swatch: "#60a5fa" },
+  green: { labelKey: "colorGreen", label: "Green", badgeBg: "#16a34a", tagColor: "#22c55e", swatch: "#4ade80" },
+  purple: { labelKey: "colorPurple", label: "Purple", badgeBg: "#9333ea", tagColor: "#a855f7", swatch: "#c084fc" }
 });
 
-export const DEFAULT_CATEGORIES = Object.freeze([
-  Object.freeze({ id: "urgent", label: "Dringend", color: "red" }),
-  Object.freeze({ id: "important", label: "Wichtig", color: "orange" }),
-  Object.freeze({ id: "todo", label: "Aufgabe", color: "yellow" }),
-  Object.freeze({ id: "waiting", label: "Rückfrage", color: "blue" }),
-  Object.freeze({ id: "approved", label: "Freigabe / OK", color: "green" }),
-  Object.freeze({ id: "idea", label: "Notiz / Idee", color: "purple" })
-]);
+export function getColorLabel(colorKey) {
+  const meta = NOTE_COLOR_META[colorKey] || NOTE_COLOR_META.yellow;
+  return t(meta.labelKey);
+}
+
+export function getDefaultCategories() {
+  return [
+    { id: "urgent", label: t("catUrgent"), color: "red" },
+    { id: "important", label: t("catImportant"), color: "orange" },
+    { id: "todo", label: t("catTodo"), color: "yellow" },
+    { id: "waiting", label: t("catWaiting"), color: "blue" },
+    { id: "approved", label: t("catApproved"), color: "green" },
+    { id: "idea", label: t("catIdea"), color: "purple" }
+  ];
+}
+
+export const DEFAULT_CATEGORIES = Object.freeze(
+  getDefaultCategories().map((c) => Object.freeze({ ...c }))
+);
 
 export const DEFAULT_SETTINGS = Object.freeze({
   // "both" | "inline" | "popup"
@@ -87,7 +100,7 @@ export function normalizeNoteColor(value) {
  */
 export function normalizeCategories(rawCategories) {
   if (!Array.isArray(rawCategories)) {
-    return DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+    return getDefaultCategories();
   }
 
   const seenLabels = new Set();
@@ -155,7 +168,7 @@ export function normalizeSettings(raw) {
   const categories =
     "categories" in input
       ? normalizeCategories(input.categories)
-      : DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+      : getDefaultCategories();
 
   const autoTag =
     typeof input.autoTag === "boolean" ? input.autoTag : DEFAULT_SETTINGS.autoTag;

@@ -1,41 +1,42 @@
-# 📌 IMAP StickyNote für Thunderbird
+# 📌 IMAP StickyNote for Thunderbird
 
 [![CI](https://github.com/scheckmedia/imap-stickynote/actions/workflows/ci.yml/badge.svg)](https://github.com/scheckmedia/imap-stickynote/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/scheckmedia/imap-stickynote?display_name=tag)](https://github.com/scheckmedia/imap-stickynote/releases)
 [![Thunderbird](https://img.shields.io/badge/Thunderbird-128%20%E2%80%93%20160%2B-0a84ff?logo=thunderbird&logoColor=white)](https://www.thunderbird.net/)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-22c55e)](https://webextension-api.thunderbird.net/)
+[![Locales](https://img.shields.io/badge/Locales-en%20%7C%20de-6366f1)](_locales)
 [![License: MIT](https://img.shields.io/badge/License-MIT-eab308.svg)](LICENSE)
 
-**Farbige Haftnotizen mit Kommentar-Diskussionen (wie in Google Docs) direkt an E-Mails in Thunderbird – plattformunabhängig und nativ über IMAP im Team synchronisiert.**
+**Color-coded sticky notes with Google-Docs-style comment discussions attached to emails in Thunderbird — cross-platform and natively synchronized via IMAP.**
 
-Kein externer Sync-Server, keine Cloud-Dateifreigabe, keine Veränderung der Original-E-Mail: Alle Kommentare, Farben und Prioritäts-Kategorien werden als leichtgewichtige `.eml`-Einträge im eigenen IMAP-Ordner (`StickyNotes`) gespeichert und über die `Message-ID` verknüpft.
+No external sync server, no cloud file share, and no modification of original emails: all comments, colors, and priority categories are stored as lightweight `.eml` entries inside a dedicated IMAP folder (`StickyNotes`) and linked via the email's `Message-ID`.
 
 <p align="center">
-  <img src="docs/images/preview.svg" alt="IMAP StickyNote Vorschau in Thunderbird" width="100%" />
+  <img src="docs/images/preview.svg" alt="IMAP StickyNote preview in Thunderbird" width="100%" />
 </p>
 
 ---
 
 ## ✨ Features
 
-- **💬 Diskussions-Threads auf dem Haftzettel:** Mehrere Kommentare pro E-Mail mit Initialen-Avatar, Autor, relativem + exaktem Zeitstempel, Inline-Bearbeiten, 2-Stufen-Löschbestätigung, **„✓ Erledigen“ / „Wieder öffnen“** sowie **„Löschen“** für den gesamten Thread.
-- **🔄 Konfliktfreier IMAP-Team-Sync:** Jeder Kommentar ist ein eigener Eintrag – gleichzeitige Kommentare mehrerer Teammitglieder überschreiben sich nie. Notizen bleiben auch beim Verschieben von E-Mails in andere Ordner erhalten.
-- **🎨 6 Farben & anpassbare Kategorien:** *Gelb, Rot, Orange, Blau, Grün, Lila* plus frei konfigurierbare Prioritäts-Kategorien (Standard: *Dringend, Wichtig, Aufgabe, Rückfrage, Freigabe / OK, Notiz / Idee*) – direkt per IMAP synchronisiert.
-- **📌 Sichtbare Markierungen in der Nachrichtenliste:** Automatische, farblich passende Thunderbird-Schlagwörter (`📌 StickyNote`, `📌 Dringend`, optional `✓ Notiz erledigt`) inkl. automatischem Konto-Abgleich – selbst auf IMAP-Servern ohne Custom-Keyword-Sync.
-- **🧩 Frei konfigurierbare Darstellung:** Inline in der E-Mail (oben oder schwebend rechts), als Toolbar-Button mit farbigem Zähler-Badge, oder beides kombiniert. Isoliert über **Shadow DOM**, sodass fremdes E-Mail-CSS das Layout nicht zerstört.
-- **🌍 Plattformunabhängig & Modern:** Reines Manifest-V3-Add-on ohne native Abhängigkeiten für Windows, macOS und Linux (Thunderbird 128 ESR – 160+). Automatische `INBOX.`-Namespace-Erkennung für Provider wie Dovecot, Cyrus, Courier, Strato, Ionos & Co.
+- **💬 Threaded Sticky Note Discussions:** Multiple comments per email with initials avatar, author name, relative + exact timestamps, inline editing, 2-step delete confirmation, **✓ Resolve / Reopen**, and **Delete** for the entire note thread.
+- **🔄 Conflict-Free IMAP Team Sync:** Every comment is stored as its own immutable `.eml` entry — concurrent comments from teammates never overwrite each other, and notes stay attached even when emails are moved across folders.
+- **🎨 6 Colors & Customizable Priority Categories:** *Yellow, Red, Orange, Blue, Green, Purple* plus customizable categories (defaults: *Urgent, Important, To-Do, Question, Approved / OK, Note / Idea*) — synced directly via IMAP.
+- **📌 Visual Indicators in the Message List:** Automatic color-coded Thunderbird tags (`📌 StickyNote`, `📌 Urgent`, optional `✓ Note resolved`) with account-wide reconciliation — works even on IMAP servers that do not sync custom IMAP keywords.
+- **🧩 Flexible Display Modes:** Inline inside the email (top banner or floating top-right card), toolbar button with color-coded counter badge, or both combined. Rendered inside an isolated **Shadow DOM** so arbitrary email CSS never breaks the UI.
+- **🌍 Cross-Platform & Localized (`en`, `de`):** Pure Manifest V3 MailExtension with zero runtime dependencies for Windows, macOS, and Linux (Thunderbird 128 ESR – 160+). Automatically detects `INBOX.`-namespace IMAP servers (Dovecot, Cyrus, Courier, Ionos, Strato, etc.) and follows Thunderbird's UI language (`en` / `de`).
 
 ---
 
 ## 📦 Installation
 
-### Option 1: Fertiges `.xpi`-Paket (Empfohlen)
-1. Lade die neueste `.xpi`-Datei aus den [GitHub Releases](https://github.com/scheckmedia/imap-stickynote/releases) herunter.
-2. Öffne in Thunderbird **Extras → Add-ons und Themes** → Zahnrad-Symbol → **Add-on aus Datei installieren…**
-3. Wähle `imap-stickynote-<version>.xpi` aus und bestätige die Berechtigungen.
+### Option 1: Prebuilt `.xpi` Package (Recommended)
+1. Download the latest `.xpi` from [GitHub Releases](https://github.com/scheckmedia/imap-stickynote/releases).
+2. In Thunderbird, go to **Tools → Add-ons and Themes** → gear icon → **Install Add-on From File…**
+3. Select `imap-stickynote-<version>.xpi` and confirm the requested permissions.
 
-### Option 2: Selbst bauen
-Voraussetzung: **Node.js ≥ 20** und `zip`.
+### Option 2: Build From Source
+Requirements: **Node.js ≥ 20** and `zip`.
 
 ```bash
 git clone git@github.com:scheckmedia/imap-stickynote.git
@@ -45,93 +46,97 @@ npm test
 npm run build
 ```
 
-Das fertige Paket liegt anschließend unter `dist/imap-stickynote-<version>.xpi`.
+The built package will be written to `dist/imap-stickynote-<version>.xpi`.
 
-### Option 3: Temporär zum Entwickeln laden
-1. In Thunderbird **Extras → Entwickler-Werkzeuge → Add-ons debuggen** (`about:debugging`) öffnen.
-2. **Temporäres Add-on laden…** → `manifest.json` im Repository auswählen.
-
----
-
-## 👥 Schnellstart für Team-Sync über IMAP
-
-1. **Ersten Kommentar schreiben:** Beim ersten Speichern legt das Add-on automatisch den Ordner `StickyNotes` (bzw. `INBOX/StickyNotes` bei `INBOX.`-Namespace-Servern) im IMAP-Konto an.
-2. **Automatischen Hintergrund-Sync aktivieren (einmalig pro Nutzer):**  
-   Rechtsklick auf den IMAP-Ordner **`StickyNotes`** → **Eigenschaften** → **„Diesen Ordner auf neue Nachrichten überprüfen“** aktivieren.
-3. **Spalte „Tags“ einblenden (optional in Tabellenansicht):**  
-   In der Nachrichtenliste ganz rechts auf das Spalten-Symbol klicken → **„Tags“** aktivieren, um `📌 StickyNote` / `📌 Dringend` direkt in der Liste zu sehen.
-4. **Anzeigename bei geteilten Postfächern (`info@…`):**  
-   In den Add-on-Einstellungen (⚙) einen persönlichen **Anzeigenamen** hinterlegen, damit Kollegen sofort sehen, wer kommentiert hat.
-
-Ausführliche Anleitung & Troubleshooting: **[docs/imap-team-setup.md](docs/imap-team-setup.md)**
+### Option 3: Load Unpacked for Development
+1. Open **Tools → Developer Tools → Debug Add-ons** (`about:debugging`) in Thunderbird.
+2. Click **Load Temporary Add-on…** and select `manifest.json`.
 
 ---
 
-## ⌨️ Tastenkürzel
+## 👥 Quick Start for Team IMAP Sync
 
-| Kontext | Kürzel | Aktion |
+1. **Post your first comment:** On the first save, the extension automatically creates the `StickyNotes` folder (or `INBOX/StickyNotes` on `INBOX.`-namespace servers) in the IMAP account.
+2. **Enable background folder sync (one-time per user):**  
+   Right-click the **`StickyNotes`** IMAP folder → **Properties** → enable **"When getting new messages for this account, always check this folder"**.
+3. **Show the `Tags` column (optional in Table View):**  
+   Click the column picker icon at the far right of the message list header and enable **Tags** to see `📌 StickyNote` / `📌 Urgent` directly in the list.
+4. **Set a personal display name for shared mailboxes (`info@…`):**  
+   Open extension **Settings (⚙)** and set your **Display name** so teammates can tell who posted each comment.
+
+Full team guide & troubleshooting: **[docs/imap-team-setup.md](docs/imap-team-setup.md)**
+
+---
+
+## ⌨️ Keyboard Shortcuts
+
+| Context | Shortcut | Action |
 | --- | --- | --- |
-| Kommentar- / Bearbeitungsfeld | `Enter` | Kommentar senden / speichern (IME-sicher) |
-| Kommentar- / Bearbeitungsfeld | `Shift + Enter` | Zeilenumbruch einfügen |
-| Kommentar bearbeiten | `Esc` | Bearbeitung abbrechen |
+| Comment / edit textarea | `Enter` | Send / save comment (IME-safe) |
+| Comment / edit textarea | `Shift + Enter` | Insert newline |
+| Inline comment edit | `Esc` | Cancel editing |
 
 ---
 
-## ⚙️ Einstellungen
+## ⚙️ Settings
 
-Über das Zahnrad-Symbol (`⚙`) im Sticky Note oder im Add-ons-Manager:
+Accessible via the gear icon (`⚙`) on any sticky note or through Thunderbird's Add-ons Manager:
 
-- **Darstellung:** *Inline + Toolbar-Button*, *Nur Inline*, oder *Nur Popup* (mit optionaler 1-Zeilen-Hinweis-Leiste)
-- **Inline-Verhalten & Position:** Automatisch bei vorhandenen Notizen / eingeklappt / immer sichtbar; oben oder schwebend rechts
-- **Farben & Kategorien:** Standardfarbe sowie eigene Kategorien inkl. Farbzuordnung
-- **IMAP & Markierungen:** Ordnername, optionaler Anzeigename, automatische Nachrichtenlisten-Tags (`📌 …`), Markierung erledigter Diskussionen, Sync-Intervall und **„Markierungen jetzt abgleichen“**
-- **Diagnose-Log:** Lokales Protokoll der letzten IMAP-Schritte mit 1-Klick-Kopierfunktion für Support & Debugging
+- **Display:** *Inline + Toolbar button*, *Inline only*, or *Popup only* (with optional 1-line notice strip)
+- **Inline Behavior & Position:** Auto on emails with notes / collapsed bar / always visible; top of email or floating top-right card
+- **Colors & Categories:** Default sticky color and customizable categories with assigned colors
+- **IMAP & Tagging:** Folder name, optional display name, automatic color-coded message-list tags (`📌 …`), resolved-note tagging, refresh interval, and one-click **Reconcile tags**
+- **Diagnostic Log:** Local ring-buffer log of recent IMAP steps with 1-click copy for troubleshooting
 
 ---
 
-## 🏗️ Architektur & Dokumentation
+## 🏗️ Architecture & Documentation
 
-- **[docs/architecture.md](docs/architecture.md)** – IMAP-Speicherformat (`.eml`), Konfliktlösung, inkrementeller Cache, Tag-Abgleich & Shadow-DOM-Architektur
-- **[docs/imap-team-setup.md](docs/imap-team-setup.md)** – Team-Einrichtung, geteilte Postfächer / IMAP-ACLs & Fehlerbehebung
-- **[CHANGELOG.md](CHANGELOG.md)** – Versionshistorie
-- **[CONTRIBUTING.md](CONTRIBUTING.md)** – Entwicklung, Tests & Release-Prozess
+- **[docs/architecture.md](docs/architecture.md)** – IMAP `.eml` wire format, conflict-free merging, incremental cache, `INBOX.`-namespace detection, tag reconciliation & Shadow DOM security model
+- **[docs/imap-team-setup.md](docs/imap-team-setup.md)** – Team setup, shared mailboxes / IMAP ACLs & troubleshooting
+- **[CHANGELOG.md](CHANGELOG.md)** – Version history
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** – Local development, tests, locales & release workflow
 
-### Projektstruktur
+### Project Structure
 
 ```text
 imap-stickynote/
-├── manifest.json                 # Thunderbird Manifest V3
-├── icons/                        # SVG-Icons
+├── manifest.json                 # Thunderbird Manifest V3 (default_locale: "en")
+├── _locales/
+│   ├── en/messages.json          # English UI strings
+│   └── de/messages.json          # German UI strings
+├── icons/                        # SVG icons
 ├── src/
 │   ├── shared/
-│   │   ├── note-format.js        # RFC-5322-.eml-Serialisierung & Thread-Merger
-│   │   ├── settings.js           # Einstellungs-Schema, Farben & Kategorien
-│   │   ├── debug-log.js          # Persistentes Diagnose-Log
-│   │   └── sticky-ui-core.js     # Gemeinsame Sticky-Note-UI (Inline & Popup)
+│   │   ├── i18n.js               # browser.i18n wrapper with English fallbacks
+│   │   ├── note-format.js        # RFC 5322 .eml serialization & thread merger
+│   │   ├── settings.js           # Settings schema, colors & categories
+│   │   ├── debug-log.js          # Persistent diagnostic log
+│   │   └── sticky-ui-core.js     # Shared sticky-note UI (inline & popup)
 │   ├── background/
-│   │   ├── imap-store.js         # IMAP-Ordner, inkrementeller Cache, CRUD & Tags
-│   │   └── background.js         # MV3 Event Page, Badges, Events & RPC-Router
+│   │   ├── imap-store.js         # IMAP folder management, cache, CRUD & tags
+│   │   └── background.js         # MV3 event page, badges, events & RPC router
 │   ├── content/
-│   │   └── message-display.js    # Shadow-DOM-Mount in der E-Mail-Ansicht
-│   ├── popup/                    # Toolbar-Popup (message_display_action)
-│   └── options/                  # Einstellungsseite inkl. Kategorie-Editor & Log
+│   │   └── message-display.js    # Shadow DOM mount inside displayed emails
+│   ├── popup/                    # Toolbar popup (message_display_action)
+│   └── options/                  # Settings page with category editor & log
 ├── scripts/
-│   ├── check.mjs                 # Manifest- & Syntax-Validierung
-│   └── build-xpi.mjs             # Paketiert dist/imap-stickynote-<version>.xpi
-├── tests/                        # Node-Unit- & Multi-User-IMAP-Sync-Tests
-└── .github/workflows/            # CI & automatische GitHub Releases
+│   ├── check.mjs                 # Manifest, locale parity & JS syntax checks
+│   └── build-xpi.mjs             # Packages dist/imap-stickynote-<version>.xpi
+├── tests/                        # Node unit, i18n & multi-user IMAP sync tests
+└── .github/workflows/            # CI & automated GitHub Releases
 ```
 
 ---
 
-## 🧪 Entwicklung & Tests
+## 🧪 Development & Tests
 
 ```bash
-npm run check   # Prüft manifest.json, Assets, Versionsgleichheit & JS-Syntax
-npm test        # Führt alle Unit- & Multi-User-IMAP-Sync-Tests aus
-npm run build   # Erstellt dist/imap-stickynote-<version>.xpi
+npm run check   # Validates manifest.json, locale parity (en/de), assets & JS syntax
+npm test        # Runs all unit, i18n & multi-user IMAP sync tests
+npm run build   # Builds dist/imap-stickynote-<version>.xpi
 ```
 
-## 📄 Lizenz
+## 📄 License
 
-Veröffentlicht unter der [MIT-Lizenz](LICENSE).
+Released under the [MIT License](LICENSE).

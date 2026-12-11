@@ -6,13 +6,113 @@
 (function initStickyUiCore(global) {
   "use strict";
 
+  function getUiLocale() {
+    try {
+      return globalThis.browser?.i18n?.getUILanguage?.() || "en";
+    } catch {
+      return "en";
+    }
+  }
+
+  const UI_EN_FALLBACK = {
+    colorYellow: "Yellow",
+    colorRed: "Red",
+    colorOrange: "Orange",
+    colorBlue: "Blue",
+    colorGreen: "Green",
+    colorPurple: "Purple",
+    uiTitle: "Sticky Note",
+    uiAriaLabel: "IMAP StickyNote discussion",
+    uiCommentSingular: "1 comment",
+    uiCommentPlural: "$1 comments",
+    uiResolvedBadge: "Resolved",
+    uiRefreshTitle: "Refresh from IMAP folder",
+    uiReopen: "Reopen",
+    uiResolve: "✓ Resolve",
+    uiReopenTitle: "Reopen discussion",
+    uiResolveTitle: "Mark discussion as resolved",
+    uiDelete: "Delete",
+    uiDeleteThreadTitle: "Permanently delete entire note and all comments",
+    uiSettingsTitle: "Open settings",
+    uiExpand: "Expand ▾",
+    uiExpandTitle: "Expand discussion",
+    uiCollapseTitle: "Collapse discussion",
+    uiCloseTitle: "Close",
+    uiCloseAria: "Close sticky note",
+    uiEmailPrefix: "Email: $1",
+    uiLauncherAdd: "+ Sticky Note",
+    uiLauncherCount: "Sticky Note ($1)",
+    uiSelectMessage: "Please select an email first to view or add sticky notes.",
+    uiStorageMessageNotice: "This is an internal IMAP StickyNote storage message. Select a regular email to view notes.",
+    uiActionFailed: "Action failed.",
+    uiConnectionError: "Connection error to background service.",
+    uiCategoryLabel: "Category:",
+    uiNoCategory: "No category",
+    uiTeamCategorySuffix: "$1 (Team)",
+    uiColorGroupAria: "Choose note color",
+    uiColorTooltip: "Color: $1",
+    uiColorAria: "Color $1",
+    uiDeleteThreadConfirmOne: "Permanently delete entire note (1 comment) from IMAP?",
+    uiDeleteThreadConfirmMany: "Permanently delete entire note ($1 comments) from IMAP?",
+    uiDeleteConfirmAria: "Confirm note deletion",
+    uiConfirmDeleteYes: "Yes, delete",
+    uiDeleting: "Deleting…",
+    uiCancel: "Cancel",
+    uiResolvedBy: "Resolved by $1 ($2)",
+    uiSyncHint: 'Sync tip: Right-click IMAP folder "$1" → Properties → enable "When getting new messages for this account, always check this folder" so teammate comments appear automatically.',
+    uiDismissHintTitle: "Dismiss tip",
+    uiEmptyPrompt: "No comments on this email yet. Optionally choose a category & color and start a discussion shared via IMAP.",
+    uiJustNow: "just now",
+    uiEdited: "(edited)",
+    uiEditedTooltip: "Edited: $1",
+    uiDeletePrompt: "Delete?",
+    uiYes: "Yes",
+    uiNo: "No",
+    uiEditCommentTitle: "Edit comment",
+    uiDeleteCommentTitle: "Delete comment",
+    uiEditShortcutHint: "Enter to save · Esc to cancel",
+    uiSave: "Save",
+    uiSaving: "Saving…",
+    uiComposerReplyAria: "Add reply to discussion",
+    uiComposerNewAria: "Write a new sticky note comment",
+    uiComposerReplyPlaceholder: "Reply as $1…",
+    uiComposerNewPlaceholder: "Write note as $1…",
+    uiYou: "You",
+    uiComposerShortcutHint: "Enter to send · Shift+Enter for newline",
+    uiSyncing: "Syncing…",
+    uiReplyBtn: "Reply",
+    uiCommentBtn: "Comment"
+  };
+
+  function t(key, substitutions) {
+    const subs =
+      substitutions === undefined
+        ? undefined
+        : Array.isArray(substitutions)
+          ? substitutions.map((v) => String(v ?? ""))
+          : [String(substitutions ?? "")];
+    try {
+      const msg = globalThis.browser?.i18n?.getMessage?.(key, subs);
+      if (msg) return msg;
+    } catch {
+      // Fallback below
+    }
+    let out = UI_EN_FALLBACK[key] || key;
+    if (subs) {
+      subs.forEach((val, idx) => {
+        out = out.replaceAll(`$${idx + 1}`, val);
+      });
+    }
+    return out;
+  }
+
   const COLOR_OPTIONS = [
-    { key: "yellow", label: "Gelb", swatch: "#facc15", border: "#b45309" },
-    { key: "red", label: "Rot", swatch: "#f87171", border: "#b91c1c" },
-    { key: "orange", label: "Orange", swatch: "#fb923c", border: "#c2410c" },
-    { key: "blue", label: "Blau", swatch: "#60a5fa", border: "#0369a1" },
-    { key: "green", label: "Grün", swatch: "#4ade80", border: "#15803d" },
-    { key: "purple", label: "Lila", swatch: "#c084fc", border: "#7e22ce" }
+    { key: "yellow", labelKey: "colorYellow", swatch: "#facc15", border: "#b45309" },
+    { key: "red", labelKey: "colorRed", swatch: "#f87171", border: "#b91c1c" },
+    { key: "orange", labelKey: "colorOrange", swatch: "#fb923c", border: "#c2410c" },
+    { key: "blue", labelKey: "colorBlue", swatch: "#60a5fa", border: "#0369a1" },
+    { key: "green", labelKey: "colorGreen", swatch: "#4ade80", border: "#15803d" },
+    { key: "purple", labelKey: "colorPurple", swatch: "#c084fc", border: "#7e22ce" }
   ];
 
   const AVATAR_PALETTE = [
@@ -51,8 +151,8 @@
     const abs = Math.abs(diffSeconds);
 
     try {
-      const rtf = new Intl.RelativeTimeFormat("de", { numeric: "auto" });
-      if (abs < 45) return "gerade eben";
+      const rtf = new Intl.RelativeTimeFormat(getUiLocale(), { numeric: "auto" });
+      if (abs < 45) return t("uiJustNow");
       if (abs < 3600) return rtf.format(Math.round(diffSeconds / 60), "minute");
       if (abs < 86400) return rtf.format(Math.round(diffSeconds / 3600), "hour");
       if (abs < 86400 * 14) return rtf.format(Math.round(diffSeconds / 86400), "day");
@@ -66,7 +166,7 @@
     const date = new Date(isoString);
     if (Number.isNaN(date.getTime())) return "";
     try {
-      return new Intl.DateTimeFormat("de", {
+      return new Intl.DateTimeFormat(getUiLocale(), {
         dateStyle: "medium",
         timeStyle: "short"
       }).format(date);
@@ -876,7 +976,7 @@
       try {
         const res = await sendRpc(rpcPayload);
         if (!res || !res.ok) {
-          state.error = res?.error || "Aktion fehlgeschlagen.";
+          state.error = res?.error || t("uiActionFailed");
         } else {
           if (res.context) {
             state.context = res.context;
@@ -886,7 +986,7 @@
           }
         }
       } catch (err) {
-        state.error = err?.message || "Verbindungsfehler zum Hintergrunddienst.";
+        state.error = err?.message || t("uiConnectionError");
       } finally {
         state.busy = false;
         render();
@@ -921,7 +1021,7 @@
           body.className = "sn-body";
           const msg = document.createElement("p");
           msg.className = "sn-empty";
-          msg.textContent = "Bitte zuerst eine E-Mail auswählen, um Sticky Notes anzuzeigen.";
+          msg.textContent = t("uiSelectMessage");
           body.appendChild(msg);
           card.appendChild(body);
           rootEl.appendChild(card);
@@ -938,8 +1038,7 @@
           body.className = "sn-body";
           const msg = document.createElement("p");
           msg.className = "sn-empty";
-          msg.textContent =
-            "Dies ist eine interne IMAP-StickyNote-Speichernachricht. Wähle eine normale E-Mail aus, um Notizen anzuzeigen.";
+          msg.textContent = t("uiStorageMessageNotice");
           body.appendChild(msg);
           card.appendChild(body);
           rootEl.appendChild(card);
@@ -963,8 +1062,8 @@
             btn.type = "button";
             btn.className = "sn-launcher-btn";
             btn.textContent = hasComments
-              ? `Sticky Note (${thread.comments.length})`
-              : "+ Sticky Note";
+              ? t("uiLauncherCount", String(thread.comments.length))
+              : t("uiLauncherAdd");
             btn.addEventListener("click", () => {
               state.dismissed = false;
               state.forceOpenEmpty = true;
@@ -987,7 +1086,7 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "sn-launcher-btn";
-            btn.textContent = "+ Sticky Note";
+            btn.textContent = t("uiLauncherAdd");
             btn.addEventListener("click", () => {
               state.forceOpenEmpty = true;
               state.collapsed = false;
@@ -1008,7 +1107,7 @@
           : false;
 
       const card = document.createElement("section");
-      card.setAttribute("aria-label", "IMAP StickyNote Diskussion");
+      card.setAttribute("aria-label", t("uiAriaLabel"));
       card.dataset.color = activeColor;
       const modeClass =
         mode === "popup"
@@ -1027,7 +1126,7 @@
 
       const title = document.createElement("span");
       title.className = "sn-title";
-      title.textContent = "Sticky Note";
+      title.textContent = t("uiTitle");
       left.appendChild(title);
 
       if (activeCategory) {
@@ -1039,15 +1138,16 @@
 
       const countPill = document.createElement("span");
       countPill.className = "sn-pill";
-      countPill.textContent = `${thread.comments.length} ${
-        thread.comments.length === 1 ? "Kommentar" : "Kommentare"
-      }`;
+      countPill.textContent =
+        thread.comments.length === 1
+          ? t("uiCommentSingular")
+          : t("uiCommentPlural", String(thread.comments.length));
       left.appendChild(countPill);
 
       if (thread.resolved) {
         const resPill = document.createElement("span");
         resPill.className = "sn-pill sn-pill-resolved";
-        resPill.textContent = "Erledigt";
+        resPill.textContent = t("uiResolvedBadge");
         left.appendChild(resPill);
       }
 
@@ -1065,7 +1165,7 @@
       const refreshBtn = document.createElement("button");
       refreshBtn.type = "button";
       refreshBtn.className = "sn-icon-btn";
-      refreshBtn.title = "Mit IMAP-Ordner aktualisieren";
+      refreshBtn.title = t("uiRefreshTitle");
       refreshBtn.textContent = "↻";
       refreshBtn.disabled = state.busy;
       refreshBtn.addEventListener("click", () => {
@@ -1078,10 +1178,8 @@
         resolveBtn.type = "button";
         resolveBtn.className = "sn-icon-btn";
         resolveBtn.disabled = state.busy;
-        resolveBtn.textContent = thread.resolved ? "Wieder öffnen" : "✓ Erledigen";
-        resolveBtn.title = thread.resolved
-          ? "Diskussion wieder öffnen"
-          : "Diskussion als erledigt markieren";
+        resolveBtn.textContent = thread.resolved ? t("uiReopen") : t("uiResolve");
+        resolveBtn.title = thread.resolved ? t("uiReopenTitle") : t("uiResolveTitle");
         resolveBtn.addEventListener("click", () => {
           state.confirmDeleteThread = false;
           runAction({
@@ -1099,8 +1197,8 @@
         deleteThreadBtn.type = "button";
         deleteThreadBtn.className = "sn-icon-btn sn-delete-btn";
         deleteThreadBtn.disabled = state.busy;
-        deleteThreadBtn.textContent = "Löschen";
-        deleteThreadBtn.title = "Gesamte Notiz mit allen Kommentaren dauerhaft löschen";
+        deleteThreadBtn.textContent = t("uiDelete");
+        deleteThreadBtn.title = t("uiDeleteThreadTitle");
         deleteThreadBtn.addEventListener("click", () => {
           state.confirmDeleteThread = !state.confirmDeleteThread;
           state.confirmDeleteId = null;
@@ -1116,7 +1214,7 @@
       const settingsBtn = document.createElement("button");
       settingsBtn.type = "button";
       settingsBtn.className = "sn-icon-btn";
-      settingsBtn.title = "Einstellungen öffnen";
+      settingsBtn.title = t("uiSettingsTitle");
       settingsBtn.textContent = "⚙";
       settingsBtn.addEventListener("click", () => {
         sendRpc({ type: "OPEN_OPTIONS" });
@@ -1128,8 +1226,8 @@
         toggleBtn.type = "button";
         toggleBtn.className = "sn-icon-btn";
         toggleBtn.setAttribute("aria-expanded", String(!isCollapsed));
-        toggleBtn.textContent = isCollapsed ? "Aufklappen ▾" : "▴";
-        toggleBtn.title = isCollapsed ? "Diskussion aufklappen" : "Diskussion einklappen";
+        toggleBtn.textContent = isCollapsed ? t("uiExpand") : "▴";
+        toggleBtn.title = isCollapsed ? t("uiExpandTitle") : t("uiCollapseTitle");
         toggleBtn.addEventListener("click", () => {
           state.collapsed = !isCollapsed;
           render();
@@ -1140,8 +1238,8 @@
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.className = "sn-icon-btn sn-close-btn";
-      closeBtn.title = "Schließen";
-      closeBtn.setAttribute("aria-label", "Sticky Note schließen");
+      closeBtn.title = t("uiCloseTitle");
+      closeBtn.setAttribute("aria-label", t("uiCloseAria"));
       closeBtn.textContent = "×";
       closeBtn.addEventListener("click", () => {
         if (mode === "popup") {
@@ -1164,7 +1262,7 @@
         const subjectBar = document.createElement("div");
         subjectBar.className = "sn-subject-bar";
         subjectBar.title = ctx.message.subject;
-        subjectBar.textContent = `E-Mail: ${ctx.message.subject}`;
+        subjectBar.textContent = t("uiEmailPrefix", ctx.message.subject);
         card.appendChild(subjectBar);
       }
 
@@ -1192,12 +1290,13 @@
         const delBanner = document.createElement("div");
         delBanner.className = "sn-delete-banner";
         delBanner.setAttribute("role", "alertdialog");
-        delBanner.setAttribute("aria-label", "Notiz löschen bestätigen");
+        delBanner.setAttribute("aria-label", t("uiDeleteConfirmAria"));
 
         const msg = document.createElement("span");
-        msg.textContent = `Gesamte Notiz (${thread.comments.length} ${
-          thread.comments.length === 1 ? "Kommentar" : "Kommentare"
-        }) dauerhaft aus IMAP löschen?`;
+        msg.textContent =
+          thread.comments.length === 1
+            ? t("uiDeleteThreadConfirmOne")
+            : t("uiDeleteThreadConfirmMany", String(thread.comments.length));
 
         const btnGroup = document.createElement("div");
         btnGroup.className = "sn-btn-group";
@@ -1205,7 +1304,7 @@
         const confirmBtn = document.createElement("button");
         confirmBtn.type = "button";
         confirmBtn.className = "sn-btn sn-btn-danger sn-btn-sm";
-        confirmBtn.textContent = state.busy ? "Löscht…" : "Ja, löschen";
+        confirmBtn.textContent = state.busy ? t("uiDeleting") : t("uiConfirmDeleteYes");
         confirmBtn.disabled = state.busy;
         confirmBtn.addEventListener("click", () => {
           runAction(
@@ -1228,7 +1327,7 @@
         const cancelBtn = document.createElement("button");
         cancelBtn.type = "button";
         cancelBtn.className = "sn-btn sn-btn-secondary sn-btn-sm";
-        cancelBtn.textContent = "Abbrechen";
+        cancelBtn.textContent = t("uiCancel");
         cancelBtn.disabled = state.busy;
         cancelBtn.addEventListener("click", () => {
           state.confirmDeleteThread = false;
@@ -1244,9 +1343,10 @@
         const resBanner = document.createElement("div");
         resBanner.className = "sn-resolved-banner";
         const info = document.createElement("span");
-        info.textContent = `Erledigt von ${thread.resolvedBy.name} (${formatRelativeTime(
-          thread.resolvedAt
-        )})`;
+        info.textContent = t("uiResolvedBy", [
+          thread.resolvedBy.name,
+          formatRelativeTime(thread.resolvedAt)
+        ]);
         resBanner.appendChild(info);
         body.appendChild(resBanner);
       }
@@ -1255,11 +1355,11 @@
         const hint = document.createElement("div");
         hint.className = "sn-hint";
         const hintText = document.createElement("span");
-        hintText.textContent = `Sync-Tipp: Rechtsklick auf den IMAP-Ordner „${thread.folderName}“ → Eigenschaften → „Diesen Ordner auf neue Nachrichten überprüfen“ aktivieren, damit Kommentare von Kollegen automatisch erscheinen.`;
+        hintText.textContent = t("uiSyncHint", thread.folderName);
         const dismissBtn = document.createElement("button");
         dismissBtn.type = "button";
         dismissBtn.className = "sn-hint-dismiss";
-        dismissBtn.title = "Hinweis ausblenden";
+        dismissBtn.title = t("uiDismissHintTitle");
         dismissBtn.textContent = "×";
         dismissBtn.addEventListener("click", () => {
           runAction({ type: "DISMISS_SYNC_HINT" }, () => {
@@ -1273,8 +1373,7 @@
       if (!hasComments) {
         const empty = document.createElement("div");
         empty.className = "sn-empty";
-        empty.textContent =
-          "Noch keine Kommentare an dieser E-Mail. Wähle optional Kategorie & Farbe und starte eine über IMAP geteilte Diskussion.";
+        empty.textContent = t("uiEmptyPrompt");
         body.appendChild(empty);
       } else {
         const list = document.createElement("div");
@@ -1303,7 +1402,7 @@
       const catLabel = document.createElement("label");
       catLabel.className = "sn-meta-label";
       catLabel.htmlFor = catSelectId;
-      catLabel.textContent = "Kategorie:";
+      catLabel.textContent = t("uiCategoryLabel");
 
       const select = document.createElement("select");
       select.id = catSelectId;
@@ -1312,7 +1411,7 @@
 
       const noneOpt = document.createElement("option");
       noneOpt.value = "";
-      noneOpt.textContent = "Ohne Kategorie";
+      noneOpt.textContent = t("uiNoCategory");
       select.appendChild(noneOpt);
 
       const configuredCategories = Array.isArray(ctx.settings?.categories)
@@ -1334,7 +1433,7 @@
       if (!foundActiveInList && activeCategory) {
         const customOpt = document.createElement("option");
         customOpt.value = activeCategory;
-        customOpt.textContent = `${activeCategory} (Team)`;
+        customOpt.textContent = t("uiTeamCategorySuffix", activeCategory);
         select.appendChild(customOpt);
       }
 
@@ -1371,16 +1470,17 @@
       const colorGroup = document.createElement("div");
       colorGroup.className = "sn-color-group";
       colorGroup.setAttribute("role", "group");
-      colorGroup.setAttribute("aria-label", "Notizfarbe wählen");
+      colorGroup.setAttribute("aria-label", t("uiColorGroupAria"));
 
       for (const opt of COLOR_OPTIONS) {
+        const colorName = t(opt.labelKey);
         const dot = document.createElement("button");
         dot.type = "button";
         dot.className = "sn-color-dot";
         dot.style.setProperty("--dot-bg", opt.swatch);
         dot.style.setProperty("--dot-border", opt.border);
-        dot.title = `Farbe: ${opt.label}`;
-        dot.setAttribute("aria-label", `Farbe ${opt.label}`);
+        dot.title = t("uiColorTooltip", colorName);
+        dot.setAttribute("aria-label", t("uiColorAria", colorName));
         dot.setAttribute("aria-pressed", String(activeColor === opt.key));
         dot.disabled = state.busy;
 
@@ -1444,8 +1544,8 @@
       if (comment.edited) {
         const editedEl = document.createElement("span");
         editedEl.className = "sn-edited-tag";
-        editedEl.title = `Bearbeitet: ${formatExactTime(comment.updatedAt)}`;
-        editedEl.textContent = "(bearbeitet)";
+        editedEl.title = t("uiEditedTooltip", formatExactTime(comment.updatedAt));
+        editedEl.textContent = t("uiEdited");
         meta.appendChild(editedEl);
       }
 
@@ -1459,12 +1559,12 @@
         confirmRow.className = "sn-confirm-row";
 
         const label = document.createElement("span");
-        label.textContent = "Löschen?";
+        label.textContent = t("uiDeletePrompt");
 
         const yesBtn = document.createElement("button");
         yesBtn.type = "button";
         yesBtn.className = "sn-btn sn-btn-danger sn-btn-sm";
-        yesBtn.textContent = "Ja";
+        yesBtn.textContent = t("uiYes");
         yesBtn.disabled = state.busy;
         yesBtn.addEventListener("click", () => {
           runAction(
@@ -1484,7 +1584,7 @@
         const cancelBtn = document.createElement("button");
         cancelBtn.type = "button";
         cancelBtn.className = "sn-btn sn-btn-secondary sn-btn-sm";
-        cancelBtn.textContent = "Nein";
+        cancelBtn.textContent = t("uiNo");
         cancelBtn.addEventListener("click", () => {
           state.confirmDeleteId = null;
           render();
@@ -1496,7 +1596,7 @@
         const editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.className = "sn-icon-btn";
-        editBtn.title = "Kommentar bearbeiten";
+        editBtn.title = t("uiEditCommentTitle");
         editBtn.textContent = "✎";
         editBtn.disabled = state.busy;
         editBtn.addEventListener("click", () => {
@@ -1508,7 +1608,7 @@
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "sn-icon-btn";
-        delBtn.title = "Kommentar löschen";
+        delBtn.title = t("uiDeleteCommentTitle");
         delBtn.textContent = "🗑";
         delBtn.disabled = state.busy;
         delBtn.addEventListener("click", () => {
@@ -1531,7 +1631,7 @@
         const label = document.createElement("label");
         label.className = "sr-only";
         label.htmlFor = editId;
-        label.textContent = "Kommentar bearbeiten";
+        label.textContent = t("uiEditCommentTitle");
 
         const textarea = document.createElement("textarea");
         textarea.id = editId;
@@ -1572,7 +1672,7 @@
 
         const hint = document.createElement("span");
         hint.className = "sn-shortcut-hint";
-        hint.textContent = "Enter zum Speichern · Esc zum Abbrechen";
+        hint.textContent = t("uiEditShortcutHint");
 
         const btnGroup = document.createElement("div");
         btnGroup.className = "sn-btn-group";
@@ -1580,7 +1680,7 @@
         const cancelBtn = document.createElement("button");
         cancelBtn.type = "button";
         cancelBtn.className = "sn-btn sn-btn-secondary sn-btn-sm";
-        cancelBtn.textContent = "Abbrechen";
+        cancelBtn.textContent = t("uiCancel");
         cancelBtn.addEventListener("click", () => {
           state.editingCommentId = null;
           render();
@@ -1589,7 +1689,7 @@
         const saveBtn = document.createElement("button");
         saveBtn.type = "submit";
         saveBtn.className = "sn-btn sn-btn-sm";
-        saveBtn.textContent = state.busy ? "Speichert…" : "Speichern";
+        saveBtn.textContent = state.busy ? t("uiSaving") : t("uiSave");
         saveBtn.disabled = state.busy;
         saveBtn.addEventListener("click", (ev) => {
           ev.preventDefault();
@@ -1626,15 +1726,16 @@
       label.className = "sr-only";
       label.htmlFor = inputId;
       label.textContent = hasComments
-        ? "Antwort zur Diskussion hinzufügen"
-        : "Neuen Sticky-Note-Kommentar schreiben";
+        ? t("uiComposerReplyAria")
+        : t("uiComposerNewAria");
 
       const textarea = document.createElement("textarea");
       textarea.id = inputId;
       textarea.className = "sn-textarea";
+      const authorLabel = ctx.currentUser?.name || t("uiYou");
       textarea.placeholder = hasComments
-        ? `Antworten als ${ctx.currentUser?.name || "Du"}…`
-        : `Notiz schreiben als ${ctx.currentUser?.name || "Du"}…`;
+        ? t("uiComposerReplyPlaceholder", authorLabel)
+        : t("uiComposerNewPlaceholder", authorLabel);
       textarea.value = state.draftText;
       textarea.disabled = state.busy;
 
@@ -1674,17 +1775,17 @@
 
       const hint = document.createElement("span");
       hint.className = "sn-shortcut-hint";
-      hint.textContent = "Enter senden · Shift+Enter Umbruch";
+      hint.textContent = t("uiComposerShortcutHint");
 
       const submitBtn = document.createElement("button");
       submitBtn.type = "submit";
       submitBtn.className = "sn-btn";
       submitBtn.disabled = state.busy;
       submitBtn.textContent = state.busy
-        ? "Synchronisiere…"
+        ? t("uiSyncing")
         : hasComments
-          ? "Antworten"
-          : "Kommentieren";
+          ? t("uiReplyBtn")
+          : t("uiCommentBtn");
       submitBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
         submitComposer();

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>IMAP StickyNote – Einstellungen</title>
+    <title data-i18n="optPageTitle">IMAP StickyNote – Settings</title>
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
@@ -13,102 +13,125 @@
         <img src="../../icons/icon.svg" alt="" width="40" height="40" class="logo" />
         <div>
           <h1>IMAP StickyNote</h1>
-          <p class="subtitle">
-            Gelbe Haftnotizen &amp; Kommentar-Diskussionen direkt über IMAP synchronisiert.
+          <p class="subtitle" data-i18n="optSubtitle">
+            Color-coded sticky notes &amp; comment discussions synced natively via IMAP.
           </p>
         </div>
       </header>
 
       <form id="settings-form" class="card-stack">
         <section class="card">
-          <h2>Darstellung in Thunderbird</h2>
+          <h2 data-i18n="optSectionDisplay">Display in Thunderbird</h2>
 
           <div class="field">
-            <label for="displayMode">Wo sollen Sticky Notes angezeigt werden?</label>
+            <label for="displayMode" data-i18n="optDisplayModeLabel">
+              Where should sticky notes be displayed?
+            </label>
             <select id="displayMode" name="displayMode">
-              <option value="both">Direkt in der E-Mail und als Toolbar-Button (Empfohlen)</option>
-              <option value="inline">Nur direkt in der E-Mail</option>
-              <option value="popup">Nur über den Toolbar-Button (Popup)</option>
+              <option value="both" data-i18n="optDisplayModeBoth">
+                Inline inside the email and as toolbar button (Recommended)
+              </option>
+              <option value="inline" data-i18n="optDisplayModeInline">
+                Inline inside the email only
+              </option>
+              <option value="popup" data-i18n="optDisplayModePopup">
+                Toolbar button (popup) only
+              </option>
             </select>
-            <p class="help">
-              Im kombinierten Modus erscheinen vorhandene Notizen sofort in der E-Mail und der
-              Toolbar-Button zeigt zusätzlich einen Zähler.
+            <p class="help" data-i18n="optDisplayModeHelp">
+              In combined mode, existing notes appear immediately inside the email and the toolbar
+              button also shows a counter badge.
             </p>
           </div>
 
           <div class="field" id="inlineBehaviorField">
-            <label for="inlineBehavior">Verhalten der Inline-Anzeige</label>
+            <label for="inlineBehavior" data-i18n="optInlineBehaviorLabel">
+              Inline display behavior
+            </label>
             <select id="inlineBehavior" name="inlineBehavior">
-              <option value="when-notes">
-                Automatisch anzeigen, sobald Kommentare existieren
+              <option value="when-notes" data-i18n="optInlineBehaviorWhenNotes">
+                Show automatically when comments exist
               </option>
-              <option value="collapsed">
-                Bei Kommentaren zuerst eingeklappt als gelbe Leiste anzeigen
+              <option value="collapsed" data-i18n="optInlineBehaviorCollapsed">
+                Start collapsed as a compact bar when comments exist
               </option>
-              <option value="always">Immer in jeder E-Mail anzeigen</option>
+              <option value="always" data-i18n="optInlineBehaviorAlways">
+                Always show in every email
+              </option>
             </select>
           </div>
 
           <div class="field" id="inlinePositionField">
-            <label for="inlinePosition">Position des gelben Zettels in der E-Mail</label>
+            <label for="inlinePosition" data-i18n="optInlinePositionLabel">
+              Sticky note position inside the email
+            </label>
             <select id="inlinePosition" name="inlinePosition">
-              <option value="top">Oben über dem E-Mail-Inhalt</option>
-              <option value="floating">Schwebender Haftzettel (oben rechts)</option>
+              <option value="top" data-i18n="optInlinePositionTop">
+                Top of the email content
+              </option>
+              <option value="floating" data-i18n="optInlinePositionFloating">
+                Floating sticky card (top right)
+              </option>
             </select>
           </div>
 
           <div class="field-checkbox">
             <input type="checkbox" id="collapseResolved" name="collapseResolved" />
-            <label for="collapseResolved">
-              Erledigte Diskussionen in der E-Mail automatisch einklappen
+            <label for="collapseResolved" data-i18n="optCollapseResolved">
+              Automatically collapse resolved discussions inside emails
             </label>
           </div>
 
           <div class="field-checkbox" id="popupNoticeField">
             <input type="checkbox" id="showNoticeInPopupMode" name="showNoticeInPopupMode" />
-            <label for="showNoticeInPopupMode">
-              Im reinen Popup-Modus trotzdem eine dezente 1-Zeilen-Hinweis-Leiste in E-Mails mit
-              vorhandenen Notizen einblenden
+            <label for="showNoticeInPopupMode" data-i18n="optPopupNotice">
+              In popup-only mode, still show a subtle 1-line notice strip on emails that have notes
             </label>
           </div>
         </section>
 
         <section class="card">
-          <h2>Farben &amp; Kategorien (Priorität)</h2>
+          <h2 data-i18n="optSectionColors">Colors &amp; Categories (Priority)</h2>
 
           <div class="field">
-            <label for="defaultColor">Standardfarbe für neue Sticky Notes</label>
+            <label for="defaultColor" data-i18n="optDefaultColorLabel">
+              Default color for new sticky notes
+            </label>
             <select id="defaultColor" name="defaultColor">
-              <option value="yellow">Gelb (Standard)</option>
-              <option value="red">Rot (Dringend)</option>
-              <option value="orange">Orange (Wichtig)</option>
-              <option value="blue">Blau (Info / Rückfrage)</option>
-              <option value="green">Grün (Freigabe / OK)</option>
-              <option value="purple">Lila (Idee / Planung)</option>
+              <option value="yellow" data-i18n="optColorYellowDefault">Yellow (Default)</option>
+              <option value="red" data-i18n="optColorRedUrgent">Red (Urgent)</option>
+              <option value="orange" data-i18n="optColorOrangeImportant">Orange (Important)</option>
+              <option value="blue" data-i18n="optColorBlueInfo">Blue (Info / Question)</option>
+              <option value="green" data-i18n="optColorGreenOk">Green (Approved / OK)</option>
+              <option value="purple" data-i18n="optColorPurpleIdea">Purple (Idea / Planning)</option>
             </select>
           </div>
 
           <div class="field">
-            <label>Kategorien &amp; zugeordnete Farben</label>
-            <p class="help">
-              Beim Auswählen einer Kategorie im Sticky Note wird automatisch die zugeordnete Farbe
-              übernommen (kann jederzeit manuell geändert werden). Namen und Farben werden per IMAP
-              im Team geteilt.
+            <label data-i18n="optCategoriesLabel">Categories &amp; assigned colors</label>
+            <p class="help" data-i18n="optCategoriesHelp">
+              Selecting a category automatically applies its assigned color (you can still override
+              the color manually anytime). Category names and colors sync across your team via IMAP.
             </p>
             <div id="categoriesList" class="category-list"></div>
             <div>
-              <button type="button" id="addCategoryBtn" class="btn-secondary btn-sm">
-                + Kategorie hinzufügen
+              <button
+                type="button"
+                id="addCategoryBtn"
+                class="btn-secondary btn-sm"
+                data-i18n="optAddCategoryBtn"
+              >
+                + Add category
               </button>
             </div>
           </div>
         </section>
 
         <section class="card">
-          <h2>IMAP-Synchronisation &amp; Identität</h2>
+          <h2 data-i18n="optSectionImap">IMAP Synchronization &amp; Identity</h2>
 
           <div class="field">
-            <label for="folderName">Name des IMAP-Notizordners</label>
+            <label for="folderName" data-i18n="optFolderNameLabel">IMAP notes folder name</label>
             <input
               type="text"
               id="folderName"
@@ -117,31 +140,33 @@
               maxlength="64"
               placeholder="StickyNotes"
             />
-            <p class="help">
-              Alle Teammitglieder, die Notizen teilen möchten, müssen denselben Ordnernamen nutzen
-              (Standard: <code>StickyNotes</code>). Der Ordner wird beim ersten Kommentar automatisch
-              im jeweiligen IMAP-Konto angelegt.
+            <p class="help" data-i18n="optFolderNameHelp">
+              All team members sharing notes must use the same folder name (default: StickyNotes).
+              The folder is created automatically in each IMAP account on the first comment.
             </p>
           </div>
 
           <div class="field">
-            <label for="authorName">Anzeigename für eigene Kommentare (optional)</label>
+            <label for="authorName" data-i18n="optAuthorNameLabel">
+              Display name for your comments (optional)
+            </label>
             <input
               type="text"
               id="authorName"
               name="authorName"
               maxlength="80"
-              placeholder="Leer lassen = Name der Thunderbird-Identität"
+              data-i18n-placeholder="optAuthorNamePlaceholder"
+              placeholder="Leave empty to use Thunderbird account identity"
             />
-            <p class="help">
-              Besonders hilfreich bei gemeinsamen Postfächern (z. B. <code>info@firma.de</code>),
-              damit Kollegen sehen, wer welchen Kommentar geschrieben hat.
+            <p class="help" data-i18n="optAuthorNameHelp">
+              Especially useful for shared mailboxes (e.g. info@company.com) so teammates know who
+              wrote each comment.
             </p>
           </div>
 
           <div class="field">
-            <label for="syncIntervalMinutes">
-              Automatische Aktualisierung geöffneter E-Mails (Minuten)
+            <label for="syncIntervalMinutes" data-i18n="optSyncIntervalLabel">
+              Auto-refresh interval for open emails (minutes)
             </label>
             <input
               type="number"
@@ -151,85 +176,102 @@
               max="60"
               step="1"
             />
-            <p class="help">
-              <code>0</code> deaktiviert das Intervall (Aktualisierung per IMAP-Push oder ↻-Button).
+            <p class="help" data-i18n="optSyncIntervalHelp">
+              Set to 0 to disable periodic polling (updates still happen via IMAP push or the ↻
+              button).
             </p>
           </div>
 
           <div class="field-checkbox">
             <input type="checkbox" id="autoTag" name="autoTag" />
-            <label for="autoTag">
-              E-Mails mit Notizen automatisch in der Nachrichtenliste mit einem farblich passenden
-              Schlagwort markieren (z. B. <strong>📌 Dringend</strong> oder
-              <strong>📌 StickyNote</strong> — auch für Notizen von Kollegen per IMAP)
+            <label for="autoTag" data-i18n="optAutoTag">
+              Automatically mark emails with notes in the message list using color-coded tags
             </label>
           </div>
 
           <div class="field-checkbox" id="tagResolvedField">
             <input type="checkbox" id="tagResolved" name="tagResolved" />
-            <label for="tagResolved">
-              Auch erledigte Diskussionen in der Nachrichtenliste markieren
-              (<strong>✓ Notiz erledigt</strong>)
+            <label for="tagResolved" data-i18n="optTagResolved">
+              Also keep a tag on resolved discussions in the message list (✓ Note resolved)
             </label>
           </div>
 
           <div class="field">
             <div>
-              <button type="button" id="reconcileTagsBtn" class="btn-secondary btn-sm">
-                Markierungen in allen Konten jetzt abgleichen
+              <button
+                type="button"
+                id="reconcileTagsBtn"
+                class="btn-secondary btn-sm"
+                data-i18n="optReconcileBtn"
+              >
+                Reconcile message-list tags across all accounts now
               </button>
             </div>
-            <p class="help">
-              Gleicht alle vorhandenen Notizen aus dem IMAP-Ordner mit den E-Mails in deiner
-              Nachrichtenliste ab (funktioniert auch bei Mailservern ohne IMAP-Keyword-Sync).
+            <p class="help" data-i18n="optReconcileHelp">
+              Matches all notes in the IMAP folder against emails in your message list (works even
+              on IMAP servers that do not sync custom keywords).
             </p>
           </div>
         </section>
 
         <section class="card info-card">
-          <h2>Wichtiger Tipp für Live-Sync im Team</h2>
-          <p>
-            Thunderbird prüft bei IMAP-Konten standardmäßig oft nur den <strong>Posteingang</strong>
-            automatisch auf neue Einträge. Damit neue Kommentare von anderen Benutzern ohne
-            manuelles Klicken erscheinen:
+          <h2 data-i18n="optSectionTeamTip">Important tip for live team sync</h2>
+          <p data-i18n="optTeamTipIntro">
+            By default, Thunderbird often checks only the Inbox automatically for new IMAP messages.
+            To see teammate comments automatically without clicking refresh:
           </p>
           <ol>
-            <li>
-              Erstelle einen ersten Kommentar (dadurch wird der Ordner <code>StickyNotes</code> im
-              IMAP-Konto angelegt).
+            <li data-i18n="optTeamTipStep1">
+              Create your first comment (this creates the StickyNotes folder in your IMAP account).
             </li>
-            <li>
-              Klicke mit rechts auf den Ordner <code>StickyNotes</code> →
-              <strong>Eigenschaften</strong>.
-            </li>
-            <li>
-              Aktiviere <strong>„Diesen Ordner auf neue Nachrichten überprüfen“</strong>.
+            <li data-i18n="optTeamTipStep2">Right-click the StickyNotes folder → Properties.</li>
+            <li data-i18n="optTeamTipStep3">
+              Enable "When getting new messages for this account, always check this folder".
             </li>
           </ol>
         </section>
 
         <div class="actions">
-          <button type="submit" class="btn-primary">Einstellungen speichern</button>
-          <button type="button" id="resetBtn" class="btn-secondary">Zurücksetzen</button>
+          <button type="submit" class="btn-primary" data-i18n="optSaveBtn">Save settings</button>
+          <button type="button" id="resetBtn" class="btn-secondary" data-i18n="optResetBtn">
+            Reset to defaults
+          </button>
           <span id="status" class="status" role="status" aria-live="polite"></span>
         </div>
 
         <section class="card">
-          <h2>Diagnose-Log</h2>
-          <p class="help">
-            Protokolliert die letzten Schritte bei IMAP-Ordnerzugriff und Speichervorgängen (nur
-            lokal gespeichert) – hilfreich bei Server-Problemen.
+          <h2 data-i18n="optSectionDebug">Diagnostic Log</h2>
+          <p class="help" data-i18n="optDebugHelp">
+            Records recent IMAP folder and save steps locally — helpful when troubleshooting mail
+            server quirks.
           </p>
-          <pre id="debugLogOutput" class="debug-log">(Noch keine Einträge)</pre>
+          <pre id="debugLogOutput" class="debug-log" data-i18n="optDebugEmpty">
+(No diagnostic entries yet)
+          </pre>
           <div class="actions">
-            <button type="button" id="refreshLogsBtn" class="btn-secondary btn-sm">
-              Aktualisieren
+            <button
+              type="button"
+              id="refreshLogsBtn"
+              class="btn-secondary btn-sm"
+              data-i18n="optDebugRefresh"
+            >
+              Refresh
             </button>
-            <button type="button" id="copyLogsBtn" class="btn-secondary btn-sm">
-              Log kopieren
+            <button
+              type="button"
+              id="copyLogsBtn"
+              class="btn-secondary btn-sm"
+              data-i18n="optDebugCopy"
+            >
+              Copy log
             </button>
-            <button type="button" id="clearLogsBtn" class="btn-secondary btn-sm">
-              Leeren
+            <button
+              type="button"
+              id="clearLogsBtn"
+              class="btn-secondary btn-sm"
+              data-i18n="optDebugClear"
+            >
+              Clear
             </button>
           </div>
         </section>

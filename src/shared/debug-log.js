@@ -14,7 +14,7 @@ const MAX_LOG_ENTRIES = 80;
  * @returns {string}
  */
 export function formatError(err) {
-  if (!err) return "Unbekannter Fehler";
+  if (!err) return "Unknown error";
   if (typeof err === "string") return err;
   if (typeof err === "object") {
     const name = typeof err.name === "string" && err.name !== "Error" ? `${err.name}: ` : "";

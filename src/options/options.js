@@ -6,9 +6,12 @@ import {
   DEFAULT_SETTINGS,
   NOTE_COLOR_META,
   VALID_NOTE_COLORS,
+  getColorLabel,
+  getDefaultCategories,
   normalizeCategories,
   normalizeSettings
 } from "../shared/settings.js";
+import { getUiLocale, t, translateDom } from "../shared/i18n.js";
 
 const form = document.getElementById("settings-form");
 const statusEl = document.getElementById("status");
@@ -71,16 +74,16 @@ function createCategoryRow(category) {
   const input = document.createElement("input");
   input.type = "text";
   input.value = category.label || "";
-  input.placeholder = "Kategoriename (z. B. Dringend)";
+  input.placeholder = t("optCategoryPlaceholder");
   input.maxLength = 40;
-  input.setAttribute("aria-label", "Kategoriename");
+  input.setAttribute("aria-label", t("optCategoryNameAria"));
 
   const colorSelect = document.createElement("select");
-  colorSelect.setAttribute("aria-label", "Kategoriefarbe");
+  colorSelect.setAttribute("aria-label", t("optCategoryColorAria"));
   for (const colorKey of VALID_NOTE_COLORS) {
     const opt = document.createElement("option");
     opt.value = colorKey;
-    opt.textContent = NOTE_COLOR_META[colorKey].label;
+    opt.textContent = getColorLabel(colorKey);
     colorSelect.appendChild(opt);
   }
   colorSelect.value = category.color || "yellow";
@@ -92,8 +95,8 @@ function createCategoryRow(category) {
   const removeBtn = document.createElement("button");
   removeBtn.type = "button";
   removeBtn.className = "category-remove-btn";
-  removeBtn.title = "Kategorie entfernen";
-  removeBtn.setAttribute("aria-label", "Kategorie entfernen");
+  removeBtn.title = t("optRemoveCategoryTitle");
+  removeBtn.setAttribute("aria-label", t("optRemoveCategoryTitle"));
   removeBtn.textContent = "×";
   removeBtn.addEventListener("click", () => {
     row.remove();
@@ -158,16 +161,20 @@ autoTagCheckbox?.addEventListener("change", updateInlineFieldState);
 
 reconcileTagsBtn?.addEventListener("click", async () => {
   reconcileTagsBtn.disabled = true;
-  showStatus("Gleiche Markierungen ab…");
+  showStatus(t("optStatusReconciling"));
   try {
     const res = await browser.runtime.sendMessage({ type: "RECONCILE_ALL_TAGS" });
     if (res?.ok && res.summary) {
       const { taggedCount, clearedCount, threadCount } = res.summary;
       showStatus(
-        `Abgleich fertig: ${taggedCount} markiert, ${clearedCount} bereinigt (${threadCount} Notiz-Threads).`
+        t("optStatusReconcileDone", [
+          String(taggedCount),
+          String(clearedCount),
+          String(threadCount)
+        ])
       );
     } else {
-      showStatus(res?.error || "Abgleich fehlgeschlagen.");
+      showStatus(res?.error || t("optStatusReconcileError"));
     }
   } finally {
     reconcileTagsBtn.disabled = false;
@@ -189,20 +196,23 @@ form.addEventListener("submit", async (event) => {
   });
   if (res?.ok && res.settings) {
     populateForm(res.settings);
-    showStatus("Einstellungen gespeichert.");
+    showStatus(t("optStatusSaved"));
   } else {
-    showStatus(res?.error || "Fehler beim Speichern.");
+    showStatus(res?.error || t("optStatusSaveError"));
   }
 });
 
 resetBtn.addEventListener("click", async () => {
   const res = await browser.runtime.sendMessage({
     type: "SAVE_SETTINGS",
-    settings: normalizeSettings(DEFAULT_SETTINGS)
+    settings: normalizeSettings({
+      ...DEFAULT_SETTINGS,
+      categories: getDefaultCategories()
+    })
   });
   if (res?.ok && res.settings) {
     populateForm(res.settings);
-    showStatus("Auf Standardwerte zurückgesetzt.");
+    showStatus(t("optStatusReset"));
   }
 });
 
@@ -211,10 +221,9 @@ async function loadDebugLogs() {
   try {
     const res = await browser.runtime.sendMessage({ type: "GET_DEBUG_LOGS" });
     const lines = Array.isArray(res?.logs) ? res.logs : [];
-    debugLogOutput.textContent =
-      lines.length > 0 ? lines.join("\n") : "(Noch keine Diagnose-Einträge vorhanden)";
+    debugLogOutput.textContent = lines.length > 0 ? lines.join("\n") : t("optDebugEmpty");
   } catch (err) {
-    debugLogOutput.textContent = `Fehler beim Laden der Logs: ${err?.message || err}`;
+    debugLogOutput.textContent = `${t("uiLoadError")} ${err?.message || err}`;
   }
 }
 
@@ -224,19 +233,23 @@ copyLogsBtn?.addEventListener("click", async () => {
   const text = debugLogOutput?.textContent || "";
   try {
     await navigator.clipboard.writeText(text);
-    showStatus("Diagnose-Log in die Zwischenablage kopiert.");
+    showStatus(t("optStatusLogCopied"));
   } catch {
-    showStatus("Bitte den Log-Text manuell markieren und kopieren.");
+    showStatus(t("optStatusLogCopyManual"));
   }
 });
 
 clearLogsBtn?.addEventListener("click", async () => {
   await browser.runtime.sendMessage({ type: "CLEAR_DEBUG_LOGS" });
   await loadDebugLogs();
-  showStatus("Diagnose-Log geleert.");
+  showStatus(t("optStatusLogCleared"));
 });
 
 async function initOptions() {
+  document.documentElement.lang = getUiLocale();
+  translateDom(document);
+  document.title = t("optPageTitle");
+
   const res = await browser.runtime.sendMessage({ type: "GET_SETTINGS" });
   populateForm(res?.ok && res.settings ? res.settings : normalizeSettings(DEFAULT_SETTINGS));
   await loadDebugLogs();

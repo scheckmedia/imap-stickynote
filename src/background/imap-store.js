@@ -14,7 +14,12 @@ import {
   parseRawNoteEntry,
   mergeEntriesToThread
 } from "../shared/note-format.js";
-import { NOTE_COLOR_META, normalizeNoteColor } from "../shared/settings.js";
+import {
+  NOTE_COLOR_META,
+  getColorLabel,
+  normalizeNoteColor
+} from "../shared/settings.js";
+import { t } from "../shared/i18n.js";
 import { appendDebugLog, formatError } from "../shared/debug-log.js";
 
 const IMAP_OP_TIMEOUT_MS = 20000;
@@ -24,11 +29,9 @@ function withTimeout(promise, ms, label) {
   let timer = null;
   const timeoutPromise = new Promise((_, reject) => {
     timer = setTimeout(() => {
-      reject(
-        new Error(
-          `Zeitüberschreitung nach ${Math.round(ms / 1000)}s bei "${label}". Prüfe die IMAP-Verbindung oder den Diagnose-Log in den Einstellungen.`
-        )
-      );
+      const err = new Error(t("errTimeout", [String(Math.round(ms / 1000)), label]));
+      err.isTimeout = true;
+      reject(err);
     }, ms);
   });
   return Promise.race([promise, timeoutPromise]).finally(() => {
@@ -66,20 +69,20 @@ export function getTagSpecForColor(color) {
   if (normalized === "yellow") {
     return {
       key: STICKY_TAG_KEY,
-      label: STICKY_TAG_LABEL,
+      label: t("tagStickyNote"),
       color: meta.tagColor
     };
   }
   return {
     key: `${STICKY_TAG_KEY}_${normalized}`,
-    label: `📌 StickyNote (${meta.label})`,
+    label: t("tagStickyNoteColor", getColorLabel(normalized)),
     color: meta.tagColor
   };
 }
 
 /**
  * Determine the Thunderbird message-list tag specification for a sticky-note thread.
- * Uses the category name (e.g. "📌 Dringend") when present so priority is visible
+ * Uses the category name (e.g. "📌 Urgent") when present so priority is visible
  * directly in Thunderbird's Cards View & Table View.
  *
  * @param {object} thread
@@ -94,7 +97,7 @@ export function getTagSpecForThread(thread, { tagResolved = false } = {}) {
     if (!tagResolved) return null;
     return {
       key: STICKY_TAG_RESOLVED_KEY,
-      label: "✓ Notiz erledigt",
+      label: t("tagResolved"),
       color: "#2e7d32"
     };
   }
@@ -345,7 +348,7 @@ export class ImapNoteStore {
 
     const account = await this.getAccount(accountId);
     if (!account) {
-      throw new Error(`Konto "${accountId}" wurde nicht gefunden.`);
+      throw new Error(t("errAccountNotFound", accountId));
     }
 
     const rootTarget = account.rootFolder?.id || account.rootFolder || account;
@@ -413,9 +416,7 @@ export class ImapNoteStore {
       }
     }
 
-    throw new Error(
-      `Ordner "${folderName}" konnte nicht angelegt werden: ${formatError(lastErr)}`
-    );
+    throw new Error(t("errFolderCreate", [folderName, formatError(lastErr)]));
   }
 
   /**
@@ -432,7 +433,7 @@ export class ImapNoteStore {
       (identity?.name || "").trim() ||
       (email.includes("@") ? email.split("@")[0] : "") ||
       account?.name ||
-      "Unbekannt";
+      t("uiUnknownAuthor");
     return { name, email };
   }
 
@@ -606,7 +607,7 @@ export class ImapNoteStore {
     } catch (importErr) {
       await this._log("WARN", "messages.import:withPropertiesFailed", importErr);
       // Retry without optional properties in case the Thunderbird build/IMAP server rejects { read: true }
-      if (String(formatError(importErr)).includes("Zeitüberschreitung")) {
+      if (importErr?.isTimeout) {
         throw importErr;
       }
       try {
@@ -624,7 +625,7 @@ export class ImapNoteStore {
         }
       } catch (fallbackErr) {
         await this._log("ERROR", "messages.import:fallbackFailed", fallbackErr);
-        throw new Error(`IMAP-Import fehlgeschlagen: ${formatError(fallbackErr)}`);
+        throw new Error(t("errImapImport", formatError(fallbackErr)));
       }
     }
 
@@ -694,7 +695,7 @@ export class ImapNoteStore {
   }) {
     const trimmed = String(body ?? "").trim();
     if (!trimmed) {
-      throw new Error("Kommentar darf nicht leer sein.");
+      throw new Error(t("errEmptyComment"));
     }
 
     const folder = await this.ensureNotesFolder(accountId, folderName);
@@ -761,14 +762,14 @@ export class ImapNoteStore {
   }) {
     const trimmed = String(body ?? "").trim();
     if (!trimmed) {
-      throw new Error("Kommentar darf nicht leer sein.");
+      throw new Error(t("errEmptyComment"));
     }
 
     const folder = await this.ensureNotesFolder(accountId, folderName);
     const currentThread = await this.getThread({ accountId, targetMessageId, folderName });
     const existing = currentThread.comments.find((c) => c.commentId === commentId);
     if (!existing) {
-      throw new Error("Der Kommentar wurde nicht gefunden (evtl. bereits gelöscht).");
+      throw new Error(t("errCommentNotFound"));
     }
 
     const author = existing.author?.name

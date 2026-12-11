@@ -182,7 +182,7 @@ export function buildNoteEntryEml(entry) {
   const kind = entry.kind === "thread-state" ? "thread-state" : "comment";
   const itemId = kind === "comment" ? (entry.commentId || generateId()) : "thread";
   const authorObj = {
-    name: String(entry.author?.name || entry.resolvedBy?.name || "Unbekannt")
+    name: String(entry.author?.name || entry.resolvedBy?.name || "Unknown")
       .replace(/[\r\n]+/g, " ")
       .trim(),
     email: sanitizeEmail(entry.author?.email || entry.resolvedBy?.email || "")
@@ -403,7 +403,7 @@ function normalizeParsedPayload(parsed, headers) {
       targetSubject: String(parsed.targetSubject || ""),
       commentId,
       author: {
-        name: String(parsed.author?.name || "Unbekannt"),
+        name: String(parsed.author?.name || "Unknown"),
         email: String(parsed.author?.email || "")
       },
       body: String(parsed.body ?? ""),
@@ -420,7 +420,7 @@ function normalizeParsedPayload(parsed, headers) {
     targetSubject: String(parsed.targetSubject || ""),
     resolved: Boolean(parsed.resolved),
     resolvedBy: {
-      name: String(parsed.resolvedBy?.name || "Unbekannt"),
+      name: String(parsed.resolvedBy?.name || "Unknown"),
       email: String(parsed.resolvedBy?.email || "")
     },
     color: normalizeNoteColor(parsed.color),

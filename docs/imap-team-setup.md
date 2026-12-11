@@ -1,61 +1,61 @@
-# Team-Sync & Einrichtung über IMAP
+# Team IMAP Sync Setup & Troubleshooting
 
-Diese Anleitung erklärt, wie mehrere Nutzer mit demselben IMAP-Postfach (oder geteilten IMAP-Ordnern) Sticky Notes in Echtzeit teilen.
+This guide explains how multiple users sharing an IMAP mailbox (or shared IMAP folders via ACLs) collaborate with **IMAP StickyNote** in real time.
 
-## 1. Voraussetzungen
+## 1. Requirements
 
-- **Thunderbird 128 ESR oder neuer** (getestet bis 160+) auf Windows, macOS oder Linux
-- **IMAP StickyNote** bei allen beteiligten Personen installiert
-- **Lese- und Schreibrechte** auf dem gemeinsamen IMAP-Konto (z. B. `info@firma.de`, `team@firma.de`) bzw. auf dem geteilten IMAP-Ordner
+- **Thunderbird 128 ESR or newer** (tested through 160+) on Windows, macOS, or Linux
+- **IMAP StickyNote** installed on every participating Thunderbird client
+- **Read/write access** to the shared IMAP mailbox (e.g., `info@company.com`, `team@company.com`) or shared folder
 
-## 2. Ersten Kommentar anlegen
+## 2. Create Your First Note
 
-1. Öffne eine beliebige E-Mail im gemeinsamen IMAP-Konto.
-2. Klicke im E-Mail-Header auf den Button **IMAP StickyNote** und speichere einen ersten Kommentar.
-3. Das Add-on legt automatisch den Ordner **`StickyNotes`** (bzw. **`INBOX → StickyNotes`**) auf dem IMAP-Server an.
+1. Open any email in the shared IMAP account.
+2. Click the **IMAP StickyNote** button in the message header and post a first comment.
+3. The extension automatically creates the **`StickyNotes`** folder (or **`INBOX → StickyNotes`** on `INBOX.`-namespace servers) on your IMAP server.
 
-> **Hinweis:** Alle Teammitglieder müssen in den Add-on-Einstellungen denselben **IMAP-Ordnernamen** eingetragen haben (Standard: `StickyNotes`).
+> **Important:** Every team member must use the same **IMAP notes folder name** in Settings (default: `StickyNotes`).
 
-## 3. Automatischen Live-Sync aktivieren (Wichtig!)
+## 3. Enable Automatic Background Sync (Important!)
 
-Thunderbird überprüft bei IMAP-Konten standardmäßig oft nur den **Posteingang (INBOX)** automatisch auf neue Einträge. Damit Kommentare von Kollegen ohne manuelles Klicken erscheinen, einmalig bei jedem Nutzer einstellen:
+By default, Thunderbird often checks only the **Inbox** automatically for new IMAP messages. To have teammate comments show up automatically without clicking refresh, configure each client once:
 
-### Option A: Nur für den `StickyNotes`-Ordner (Empfohlen)
-1. Rechtsklick in der Ordnerliste auf **`StickyNotes`** (ggf. unter `Inbox`).
-2. **Eigenschaften** öffnen.
-3. Haken setzen bei **„Diesen Ordner auf neue Nachrichten überprüfen“** (*When getting new messages for this account, always check this folder*).
-4. Mit **OK** bestätigen.
+### Option A: Per-Folder Setting (Recommended)
+1. Right-click the **`StickyNotes`** folder in the folder pane (possibly under `Inbox`).
+2. Open **Properties**.
+3. Check **"When getting new messages for this account, always check this folder"**.
+4. Click **OK**.
 
-### Option B: Global für alle IMAP-Ordner
-1. **Einstellungen → Allgemein → Konfiguration bearbeiten…** (`about:config`).
-2. Nach `mail.server.default.check_all_folders_for_new` suchen und auf `true` setzen.
+### Option B: Global Setting for All IMAP Folders
+1. Open **Settings → General → Config Editor…** (`about:config`).
+2. Search for `mail.server.default.check_all_folders_for_new` and set it to `true`.
 
-Zusätzlich sollte unter **Konten-Einstellungen → Server-Einstellungen** die Option **„Sofortige Server-Benachrichtigungen beim Empfang neuer Nachrichten erlauben“ (IMAP IDLE)** aktiviert sein.
+Also ensure **Account Settings → Server Settings → Allow immediate server notifications when new messages arrive (IMAP IDLE)** is enabled.
 
-## 4. Persönlicher Anzeigename bei gemeinsamen Postfächern
+## 4. Personal Display Name for Shared Mailboxes
 
-Wenn mehrere Personen dasselbe Postfach (z. B. `team@firma.de`) einbinden, haben oft alle dieselbe Konten-Identität. Damit in Diskussionen klar sichtbar ist, wer welchen Kommentar geschrieben hat:
+When multiple people connect to the same shared mailbox (`team@company.com`), they often share the same Thunderbird identity name. To make comment authorship clear:
 
-1. Klicke im Sticky Note auf **⚙ (Einstellungen)**.
-2. Trage unter **„Anzeigename für eigene Kommentare“** deinen Namen ein (z. B. `Anna Meier`).
-3. Klicke auf **Einstellungen speichern**.
+1. Open **Settings (⚙)** from any sticky note.
+2. Enter your name under **Display name for your comments** (e.g., `Anna Miller`).
+3. Click **Save settings**.
 
-## 5. Markierungen (`📌`) in der Nachrichtenliste sichtbar machen
+## 5. Making Message-List Indicators (`📌`) Visible
 
-- **Kartenansicht (Cards View):** Farbige Schlagwörter wie `📌 StickyNote` oder `📌 Dringend` erscheinen automatisch direkt auf jeder E-Mail-Karte.
-- **Tabellenansicht (Table View):** Klicke ganz rechts neben der Spalte *Datum* auf das kleine **Spalten-Auswahl-Symbol** und aktiviere **„Tags“ / „Schlagwörter“**. Zusätzlich färbt Thunderbird die gesamte E-Mail-Zeile in der jeweiligen Notizfarbe ein.
-- **Nach Notizen filtern:** Öffne die **Schnellfilterleiste** (`Strg + Umschalt + K`) → klicke auf **Schlagwörter / Tags** → wähle z. B. `📌 Dringend` oder `📌 StickyNote`, um sofort alle kommentierten E-Mails zu sehen.
+- **Cards View:** Color-coded tags like `📌 StickyNote` or `📌 Urgent` appear automatically on each message card.
+- **Table View:** Click the small **column picker icon** at the far right of the message list header (next to *Date*) and enable **Tags**. Thunderbird also tints the entire message row in the tag color.
+- **Quick Filter:** Press `Ctrl + Shift + K` → click **Tags** → filter by `📌 Urgent` or `📌 StickyNote` to view all commented emails at once.
 
-## 6. Fehlerbehebung
+## 6. Troubleshooting
 
-### Kollegen sehen neue Notizen erst nach manuellem Klick auf `↻`
-- Prüfe Schritt 3 (*„Diesen Ordner auf neue Nachrichten überprüfen“* auf dem `StickyNotes`-Ordner).
-- Stelle sicher, dass das **Aktualisierungsintervall** in den Einstellungen > `0` ist (Standard: `2` Minuten).
+### Teammates only see new notes after clicking `↻`
+- Verify Step 3 (*"When getting new messages for this account, always check this folder"* on `StickyNotes`).
+- Check that **Auto-refresh interval** in Settings is `> 0` (default: `2` minutes).
 
-### Markierungen fehlen bei einem Teammitglied in der Nachrichtenliste
-- Öffne **Einstellungen (⚙)** → klicke auf **„Markierungen in allen Konten jetzt abgleichen“**.
-- Prüfe, ob die Option **„E-Mails mit Notizen automatisch in der Nachrichtenliste markieren“** aktiv ist.
+### Message-list tags are missing on one client
+- Open **Settings (⚙)** and click **"Reconcile message-list tags across all accounts now"**.
+- Ensure **"Automatically mark emails with notes in the message list"** is enabled.
 
-### Probleme mit dem IMAP-Server analysieren
-- Öffne **Einstellungen (⚙)** und scrolle ganz nach unten zum **Diagnose-Log**.
-- Über **„Log kopieren“** kannst du den genauen Ablauf (Ordneranlage, `messages.import`, Tag-Sync, eventuelle Server-Fehler) direkt für Bug-Reports kopieren.
+### Debugging IMAP Server Quirks
+- Open **Settings (⚙)** and scroll to the **Diagnostic Log** at the bottom.
+- Click **Copy log** to grab the exact step-by-step trace (`folders.create`, `messages.import`, tag sync, and any server errors) for bug reports.

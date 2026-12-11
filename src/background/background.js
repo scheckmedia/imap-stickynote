@@ -16,6 +16,7 @@ import {
   saveSettings
 } from "../shared/settings.js";
 import { getTargetKeyFromMessageHeader } from "../shared/note-format.js";
+import { t } from "../shared/i18n.js";
 import {
   appendDebugLog,
   clearDebugLogs,
@@ -160,7 +161,7 @@ async function updateTabActionBadge(tabId, thread, settings) {
       await browser.messageDisplayAction.setBadgeText({ tabId, text: "" });
       await browser.messageDisplayAction.setTitle({
         tabId,
-        title: "IMAP StickyNote – Notiz hinzufügen"
+        title: t("actionTitleAdd")
       });
       return;
     }
@@ -175,7 +176,7 @@ async function updateTabActionBadge(tabId, thread, settings) {
       });
       await browser.messageDisplayAction.setTitle({
         tabId,
-        title: `IMAP StickyNote – ${catPrefix}Erledigt (${thread.comments.length} Kommentare)`
+        title: t("actionTitleResolved", [catPrefix, String(thread.comments.length)])
       });
     } else {
       const countText =
@@ -188,7 +189,10 @@ async function updateTabActionBadge(tabId, thread, settings) {
       });
       await browser.messageDisplayAction.setTitle({
         tabId,
-        title: `IMAP StickyNote – ${catPrefix}${thread.comments.length} Kommentar${thread.comments.length === 1 ? "" : "e"}`
+        title:
+          thread.comments.length === 1
+            ? t("actionTitleOneComment", [catPrefix])
+            : t("actionTitleManyComments", [catPrefix, String(thread.comments.length)])
       });
     }
   } catch (err) {
@@ -246,7 +250,7 @@ async function loadThreadContextForTab(tabId) {
       id: msgHeader.id,
       accountId,
       targetMessageId,
-      subject: msgHeader.subject || "(Kein Betreff)",
+      subject: msgHeader.subject || t("uiNoSubject"),
       author: msgHeader.author || ""
     },
     currentUser: author,
@@ -635,6 +639,6 @@ async function handleRuntimeMessage(message, sender) {
     }
 
     default:
-      return { ok: false, error: `Unbekannter Nachrichtentyp: ${String(type)}` };
+      return { ok: false, error: `Unknown message type: ${String(type)}` };
   }
 }
