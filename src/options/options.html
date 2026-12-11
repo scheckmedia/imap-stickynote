@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>IMAP StickyNote – Einstellungen</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <img src="../../icons/icon.svg" alt="" width="40" height="40" class="logo" />
+        <div>
+          <h1>IMAP StickyNote</h1>
+          <p class="subtitle">
+            Gelbe Haftnotizen &amp; Kommentar-Diskussionen direkt über IMAP synchronisiert.
+          </p>
+        </div>
+      </header>
+
+      <form id="settings-form" class="card-stack">
+        <section class="card">
+          <h2>Darstellung in Thunderbird</h2>
+
+          <div class="field">
+            <label for="displayMode">Wo sollen Sticky Notes angezeigt werden?</label>
+            <select id="displayMode" name="displayMode">
+              <option value="both">Direkt in der E-Mail und als Toolbar-Button (Empfohlen)</option>
+              <option value="inline">Nur direkt in der E-Mail</option>
+              <option value="popup">Nur über den Toolbar-Button (Popup)</option>
+            </select>
+            <p class="help">
+              Im kombinierten Modus erscheinen vorhandene Notizen sofort in der E-Mail und der
+              Toolbar-Button zeigt zusätzlich einen Zähler.
+            </p>
+          </div>
+
+          <div class="field" id="inlineBehaviorField">
+            <label for="inlineBehavior">Verhalten der Inline-Anzeige</label>
+            <select id="inlineBehavior" name="inlineBehavior">
+              <option value="when-notes">
+                Automatisch anzeigen, sobald Kommentare existieren
+              </option>
+              <option value="collapsed">
+                Bei Kommentaren zuerst eingeklappt als gelbe Leiste anzeigen
+              </option>
+              <option value="always">Immer in jeder E-Mail anzeigen</option>
+            </select>
+          </div>
+
+          <div class="field" id="inlinePositionField">
+            <label for="inlinePosition">Position des gelben Zettels in der E-Mail</label>
+            <select id="inlinePosition" name="inlinePosition">
+              <option value="top">Oben über dem E-Mail-Inhalt</option>
+              <option value="floating">Schwebender Haftzettel (oben rechts)</option>
+            </select>
+          </div>
+
+          <div class="field-checkbox">
+            <input type="checkbox" id="collapseResolved" name="collapseResolved" />
+            <label for="collapseResolved">
+              Erledigte Diskussionen in der E-Mail automatisch einklappen
+            </label>
+          </div>
+
+          <div class="field-checkbox" id="popupNoticeField">
+            <input type="checkbox" id="showNoticeInPopupMode" name="showNoticeInPopupMode" />
+            <label for="showNoticeInPopupMode">
+              Im reinen Popup-Modus trotzdem eine dezente 1-Zeilen-Hinweis-Leiste in E-Mails mit
+              vorhandenen Notizen einblenden
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Farben &amp; Kategorien (Priorität)</h2>
+
+          <div class="field">
+            <label for="defaultColor">Standardfarbe für neue Sticky Notes</label>
+            <select id="defaultColor" name="defaultColor">
+              <option value="yellow">Gelb (Standard)</option>
+              <option value="red">Rot (Dringend)</option>
+              <option value="orange">Orange (Wichtig)</option>
+              <option value="blue">Blau (Info / Rückfrage)</option>
+              <option value="green">Grün (Freigabe / OK)</option>
+              <option value="purple">Lila (Idee / Planung)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Kategorien &amp; zugeordnete Farben</label>
+            <p class="help">
+              Beim Auswählen einer Kategorie im Sticky Note wird automatisch die zugeordnete Farbe
+              übernommen (kann jederzeit manuell geändert werden). Namen und Farben werden per IMAP
+              im Team geteilt.
+            </p>
+            <div id="categoriesList" class="category-list"></div>
+            <div>
+              <button type="button" id="addCategoryBtn" class="btn-secondary btn-sm">
+                + Kategorie hinzufügen
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>IMAP-Synchronisation &amp; Identität</h2>
+
+          <div class="field">
+            <label for="folderName">Name des IMAP-Notizordners</label>
+            <input
+              type="text"
+              id="folderName"
+              name="folderName"
+              required
+              maxlength="64"
+              placeholder="StickyNotes"
+            />
+            <p class="help">
+              Alle Teammitglieder, die Notizen teilen möchten, müssen denselben Ordnernamen nutzen
+              (Standard: <code>StickyNotes</code>). Der Ordner wird beim ersten Kommentar automatisch
+              im jeweiligen IMAP-Konto angelegt.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="authorName">Anzeigename für eigene Kommentare (optional)</label>
+            <input
+              type="text"
+              id="authorName"
+              name="authorName"
+              maxlength="80"
+              placeholder="Leer lassen = Name der Thunderbird-Identität"
+            />
+            <p class="help">
+              Besonders hilfreich bei gemeinsamen Postfächern (z. B. <code>info@firma.de</code>),
+              damit Kollegen sehen, wer welchen Kommentar geschrieben hat.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="syncIntervalMinutes">
+              Automatische Aktualisierung geöffneter E-Mails (Minuten)
+            </label>
+            <input
+              type="number"
+              id="syncIntervalMinutes"
+              name="syncIntervalMinutes"
+              min="0"
+              max="60"
+              step="1"
+            />
+            <p class="help">
+              <code>0</code> deaktiviert das Intervall (Aktualisierung per IMAP-Push oder ↻-Button).
+            </p>
+          </div>
+
+          <div class="field-checkbox">
+            <input type="checkbox" id="autoTag" name="autoTag" />
+            <label for="autoTag">
+              E-Mails mit Notizen automatisch in der Nachrichtenliste mit einem farblich passenden
+              Schlagwort markieren (z. B. <strong>📌 Dringend</strong> oder
+              <strong>📌 StickyNote</strong> — auch für Notizen von Kollegen per IMAP)
+            </label>
+          </div>
+
+          <div class="field-checkbox" id="tagResolvedField">
+            <input type="checkbox" id="tagResolved" name="tagResolved" />
+            <label for="tagResolved">
+              Auch erledigte Diskussionen in der Nachrichtenliste markieren
+              (<strong>✓ Notiz erledigt</strong>)
+            </label>
+          </div>
+
+          <div class="field">
+            <div>
+              <button type="button" id="reconcileTagsBtn" class="btn-secondary btn-sm">
+                Markierungen in allen Konten jetzt abgleichen
+              </button>
+            </div>
+            <p class="help">
+              Gleicht alle vorhandenen Notizen aus dem IMAP-Ordner mit den E-Mails in deiner
+              Nachrichtenliste ab (funktioniert auch bei Mailservern ohne IMAP-Keyword-Sync).
+            </p>
+          </div>
+        </section>
+
+        <section class="card info-card">
+          <h2>Wichtiger Tipp für Live-Sync im Team</h2>
+          <p>
+            Thunderbird prüft bei IMAP-Konten standardmäßig oft nur den <strong>Posteingang</strong>
+            automatisch auf neue Einträge. Damit neue Kommentare von anderen Benutzern ohne
+            manuelles Klicken erscheinen:
+          </p>
+          <ol>
+            <li>
+              Erstelle einen ersten Kommentar (dadurch wird der Ordner <code>StickyNotes</code> im
+              IMAP-Konto angelegt).
+            </li>
+            <li>
+              Klicke mit rechts auf den Ordner <code>StickyNotes</code> →
+              <strong>Eigenschaften</strong>.
+            </li>
+            <li>
+              Aktiviere <strong>„Diesen Ordner auf neue Nachrichten überprüfen“</strong>.
+            </li>
+          </ol>
+        </section>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Einstellungen speichern</button>
+          <button type="button" id="resetBtn" class="btn-secondary">Zurücksetzen</button>
+          <span id="status" class="status" role="status" aria-live="polite"></span>
+        </div>
+
+        <section class="card">
+          <h2>Diagnose-Log</h2>
+          <p class="help">
+            Protokolliert die letzten Schritte bei IMAP-Ordnerzugriff und Speichervorgängen (nur
+            lokal gespeichert) – hilfreich bei Server-Problemen.
+          </p>
+          <pre id="debugLogOutput" class="debug-log">(Noch keine Einträge)</pre>
+          <div class="actions">
+            <button type="button" id="refreshLogsBtn" class="btn-secondary btn-sm">
+              Aktualisieren
+            </button>
+            <button type="button" id="copyLogsBtn" class="btn-secondary btn-sm">
+              Log kopieren
+            </button>
+            <button type="button" id="clearLogsBtn" class="btn-secondary btn-sm">
+              Leeren
+            </button>
+          </div>
+        </section>
+      </form>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "IMAP StickyNote",
+  "version": "1.3.0",
+  "description": "Farbige Haftnotizen mit Kategorien und Kommentar-Diskussionen direkt an E-Mails — plattformunabhängig über IMAP synchronisiert.",
+  "author": "scheckmedia",
+  "homepage_url": "https://github.com/scheckmedia/imap-stickynote",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "imap-stickynote@local.extension",
+      "strict_min_version": "128.0"
+    }
+  },
+  "icons": {
+    "16": "icons/icon.svg",
+    "32": "icons/icon.svg",
+    "64": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
+  "background": {
+    "scripts": [
+      "src/background/background.js"
+    ],
+    "type": "module"
+  },
+  "message_display_action": {
+    "default_title": "IMAP StickyNote",
+    "default_icon": {
+      "16": "icons/icon.svg",
+      "32": "icons/icon.svg"
+    },
+    "default_popup": "src/popup/popup.html"
+  },
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "accountsRead",
+    "accountsFolders",
+    "messagesRead",
+    "messagesImport",
+    "messagesDelete",
+    "messagesUpdate",
+    "messagesTags",
+    "messagesTagsList",
+    "messagesModify",
+    "scripting",
+    "storage",
+    "alarms"
+  ]
+}

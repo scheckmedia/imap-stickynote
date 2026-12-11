@@ -1,0 +1,18 @@
+# Build artifacts
+dist/
+*.xpi
+
+# Dependencies & caches
+node_modules/
+.npm/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local environment / editor
+.env
+.env.*
+.vscode/
+.idea/

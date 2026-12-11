@@ -1,0 +1,22 @@
+{
+  "name": "imap-stickynote",
+  "version": "1.3.0",
+  "description": "Thunderbird MailExtension for IMAP-synchronized sticky note discussions attached to emails.",
+  "license": "MIT",
+  "author": "Tobias Scheck (scheckmedia)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scheckmedia/imap-stickynote.git"
+  },
+  "homepage": "https://github.com/scheckmedia/imap-stickynote#readme",
+  "bugs": {
+    "url": "https://github.com/scheckmedia/imap-stickynote/issues"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build-xpi.mjs"
+  }
+}

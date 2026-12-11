@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Check, Test & Build XPI (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Verify manifest, assets, and JS syntax
+        run: npm run check
+
+      - name: Run unit & IMAP sync tests
+        run: npm test
+
+      - name: Build Thunderbird XPI package
+        run: npm run build
+
+      - name: Verify XPI archive integrity
+        run: |
+          XPI_FILE=$(ls dist/imap-stickynote-*.xpi)
+          unzip -t "$XPI_FILE"
+          unzip -l "$XPI_FILE"
+
+      - name: Upload XPI build artifact
+        if: matrix.node == 22
+        uses: actions/upload-artifact@v4
+        with:
+          name: imap-stickynote-xpi
+          path: dist/imap-stickynote-*.xpi
+          if-no-files-found: error
