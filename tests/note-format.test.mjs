@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildCommentSummary,
   buildNoteEntryEml,
   getTargetKeyFromMessageHeader,
   mergeEntriesToThread,
@@ -226,4 +227,24 @@ test("thread-state EML round-trips color and category metadata cleanly", () => {
   assert.equal(thread.color, "red");
   assert.equal(thread.category, "Dringend");
   assert.equal(thread.metaUpdatedAt, "2026-12-11T09:15:00.000Z");
+});
+
+test("buildCommentSummary formats latest comments, clips long bodies, and counts omitted older comments", () => {
+  const thread = {
+    comments: [
+      { author: { name: "Alice" }, body: "First old comment" },
+      { author: { name: "Bob" }, body: "Second comment\nwith   extra\nwhitespace" },
+      { author: { name: "Cara" }, body: "A".repeat(80) },
+      { author: { name: "Dan" }, body: "Latest reply" }
+    ]
+  };
+
+  const summary = buildCommentSummary(thread, { maxComments: 3, maxBodyLength: 30 });
+  assert.equal(summary.omittedCount, 1);
+  assert.equal(summary.lines.length, 3);
+  assert.equal(summary.lines[0], "• Bob: Second comment with extra whi…");
+  assert.equal(summary.lines[1], `• Cara: ${"A".repeat(29)}…`);
+  assert.equal(summary.lines[2], "• Dan: Latest reply");
+
+  assert.deepEqual(buildCommentSummary({ comments: [] }), { lines: [], omittedCount: 0 });
 });

@@ -72,6 +72,13 @@
   "uiMoreTitle": { "message": "More actions" },
   "uiColorCategoryTitle": { "message": "Change color & category" },
   "uiSendTitle": { "message": "Send (Enter · Shift+Enter for newline)" },
+  "uiSummaryMoreOlder": {
+    "message": "+$COUNT$ older",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "uiSummaryClickHint": { "message": "Click to expand & reply" },
   "uiReopen": { "message": "Reopen" },
   "uiResolve": { "message": "✓ Resolve" },
   "uiReopenTitle": { "message": "Reopen discussion" },

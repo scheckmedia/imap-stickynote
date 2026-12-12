@@ -35,6 +35,8 @@
     uiMoreTitle: "More actions",
     uiColorCategoryTitle: "Change color & category",
     uiSendTitle: "Send (Enter · Shift+Enter for newline)",
+    uiSummaryMoreOlder: "+$1 older",
+    uiSummaryClickHint: "Click to expand & reply",
     uiReopen: "Reopen",
     uiResolve: "✓ Resolve",
     uiReopenTitle: "Reopen discussion",
@@ -279,31 +281,125 @@
 
   /**
    * Position a native popover near its trigger button when CSS anchor positioning
-   * (`position-area`) is not supported (e.g., Thunderbird 128–146).
+   * (`position-area`) is not supported (e.g., Thunderbird 128–146 or Firefox).
    */
-  function attachPopoverFallbackPosition(triggerBtn, popoverEl, align = "left") {
+  function attachPopoverFallbackPosition(triggerBtn, popoverEl, align = "left", maxWidth = 240) {
     const supportsAnchor =
       typeof CSS !== "undefined" &&
       typeof CSS.supports === "function" &&
-      CSS.supports("position-area", "bottom");
+      CSS.supports("position-area", "block-end");
     if (supportsAnchor) return;
 
     popoverEl.addEventListener("beforetoggle", (ev) => {
       if (ev.newState !== "open") return;
       const rect = triggerBtn.getBoundingClientRect();
-      const top = Math.min(window.innerHeight - 16, rect.bottom + 6);
+      const top = Math.min(window.innerHeight - 24, rect.bottom + 6);
       popoverEl.style.position = "fixed";
+      popoverEl.style.margin = "0";
       popoverEl.style.top = `${Math.max(8, top)}px`;
+      popoverEl.style.bottom = "auto";
       if (align === "right") {
         const rightOffset = Math.max(8, window.innerWidth - rect.right);
         popoverEl.style.left = "auto";
         popoverEl.style.right = `${rightOffset}px`;
       } else {
-        const left = Math.min(window.innerWidth - 240, Math.max(8, rect.left));
-        popoverEl.style.left = `${left}px`;
+        const left = Math.min(window.innerWidth - maxWidth - 12, Math.max(8, rect.left));
+        popoverEl.style.left = `${Math.max(8, left)}px`;
         popoverEl.style.right = "auto";
       }
     });
+  }
+
+  /**
+   * Zero-dependency Interest Invokers fallback for browsers without native `interestfor`
+   * (Firefox/Thunderbird). Opens `popover="hint"` on hover/focus with gentle intent delays,
+   * keeps it open while hovering the card itself, dismisses on Escape, and never moves focus.
+   */
+  function attachHovercardFallback(triggerEl, hovercardEl) {
+    if ("interestForElement" in HTMLButtonElement.prototype) {
+      return;
+    }
+
+    let openTimer = null;
+    let closeTimer = null;
+
+    const clearTimers = () => {
+      if (openTimer) {
+        clearTimeout(openTimer);
+        openTimer = null;
+      }
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+    };
+
+    const show = () => {
+      try {
+        if (!hovercardEl.matches(":popover-open")) {
+          hovercardEl.showPopover?.();
+        }
+      } catch {
+        // Ignore if detached
+      }
+    };
+
+    const hide = () => {
+      try {
+        if (hovercardEl.matches(":popover-open")) {
+          hovercardEl.hidePopover?.();
+        }
+      } catch {
+        // Ignore if detached
+      }
+    };
+
+    const scheduleOpen = () => {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      if (openTimer || hovercardEl.matches?.(":popover-open")) return;
+      openTimer = setTimeout(() => {
+        openTimer = null;
+        show();
+      }, 180);
+    };
+
+    const scheduleClose = () => {
+      if (openTimer) {
+        clearTimeout(openTimer);
+        openTimer = null;
+      }
+      if (closeTimer) return;
+      closeTimer = setTimeout(() => {
+        closeTimer = null;
+        hide();
+      }, 140);
+    };
+
+    triggerEl.addEventListener("pointerenter", scheduleOpen);
+    triggerEl.addEventListener("pointerleave", scheduleClose);
+    triggerEl.addEventListener("focus", scheduleOpen);
+    triggerEl.addEventListener("blur", scheduleClose);
+    triggerEl.addEventListener("click", () => {
+      clearTimers();
+      hide();
+    });
+    triggerEl.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        clearTimers();
+        hide();
+      }
+    });
+
+    hovercardEl.addEventListener("pointerenter", () => {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+    });
+    hovercardEl.addEventListener("pointerleave", scheduleClose);
   }
 
   let uidCounter = 0;
@@ -721,6 +817,174 @@
       min-width: 0;
     }
 
+    .sn-preview-trigger {
+      display: inline-flex;
+      align-items: center;
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sn-muted);
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      interest-delay: 0.18s 0.14s;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .sn-preview-trigger:hover {
+      background: var(--sn-hover);
+      color: var(--sn-ink);
+    }
+
+    .sn-preview-trigger > span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    /* =====================================================================
+       Comment Summary Hovercard (popover="hint")
+       ===================================================================== */
+    .sn-hovercard {
+      width: min(360px, calc(100vw - 24px));
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--sn-border);
+      border-left: 3px solid var(--sn-stripe);
+      background: var(--sn-popover);
+      color: var(--sn-ink);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.4;
+      opacity: 0;
+      transform-origin: top left;
+    }
+
+    @supports (position-area: block-end) {
+      .sn-hovercard {
+        inset: auto;
+        margin: 6px 0 0 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      }
+    }
+
+    .sn-hovercard:is(:popover-open, .\\:popover-open) {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      .sn-hovercard:is(:popover-open, .\\:popover-open) {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .sn-hovercard {
+        transition: opacity, transform, display, overlay;
+        transition-duration: 160ms;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .sn-hc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--sn-divider);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sn-hc-head-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sn-hc-older {
+      font-size: 11px;
+      color: var(--sn-muted);
+      margin-bottom: 4px;
+    }
+
+    .sn-hc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sn-hc-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .sn-hc-item + .sn-hc-item {
+      padding-top: 6px;
+      border-top: 1px solid var(--sn-divider);
+    }
+
+    .sn-hc-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .sn-hc-avatar {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .sn-hc-author {
+      font-weight: 600;
+      color: var(--sn-ink);
+    }
+
+    .sn-hc-time {
+      color: var(--sn-muted);
+      font-size: 11px;
+    }
+
+    .sn-hc-body {
+      padding-left: 23px;
+      color: var(--sn-ink);
+      font-size: 12.5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .sn-hc-foot {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid var(--sn-divider);
+      font-size: 11px;
+      color: var(--sn-muted);
+    }
+
     .sn-header-actions {
       display: flex;
       align-items: center;
@@ -788,8 +1052,6 @@
        Native Popover Menus (Color/Category picker & Overflow menu)
        ===================================================================== */
     .sn-popover {
-      inset: auto;
-      margin: 4px 0 0 0;
       padding: 8px;
       border-radius: 10px;
       border: 1px solid var(--sn-border);
@@ -801,16 +1063,31 @@
     }
 
     .sn-popover-left {
-      position-area: bottom span-right;
       transform-origin: top left;
       width: 236px;
     }
 
     .sn-popover-right {
-      position-area: bottom span-left;
       transform-origin: top right;
       min-width: 185px;
       padding: 4px;
+    }
+
+    @supports (position-area: block-end) {
+      .sn-popover {
+        inset: auto;
+        margin: 4px 0 0 0;
+      }
+
+      .sn-popover-left {
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline;
+      }
+
+      .sn-popover-right {
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline;
+      }
     }
 
     .sn-popover:is(:popover-open, .\\:popover-open) {
@@ -1569,12 +1846,33 @@
         left.appendChild(resPill);
       }
 
+      let summaryHovercard = null;
       if (isCollapsed && hasComments) {
         const latest = thread.comments[thread.comments.length - 1];
-        const preview = document.createElement("span");
-        preview.className = "sn-collapsed-preview";
-        preview.textContent = `${latest.author.name}: ${latest.body}`;
-        left.appendChild(preview);
+        const hovercardId = `sn-summary-hc-${mode}-${instanceId}`;
+        const previewBtn = document.createElement("button");
+        previewBtn.type = "button";
+        previewBtn.className = "sn-preview-trigger";
+        previewBtn.setAttribute("interestfor", hovercardId);
+        previewBtn.setAttribute("aria-describedby", hovercardId);
+        previewBtn.title = t("uiExpandTitle");
+
+        const previewSpan = document.createElement("span");
+        previewSpan.textContent = `${latest.author.name}: ${latest.body}`;
+        previewBtn.appendChild(previewSpan);
+        previewBtn.addEventListener("click", () => {
+          state.collapsed = false;
+          render();
+        });
+        left.appendChild(previewBtn);
+
+        summaryHovercard = renderSummaryHovercard(
+          hovercardId,
+          thread,
+          activeCategory
+        );
+        attachPopoverFallbackPosition(previewBtn, summaryHovercard, "left", 360);
+        attachHovercardFallback(previewBtn, summaryHovercard);
       }
 
       const actions = document.createElement("div");
@@ -1660,6 +1958,9 @@
 
       header.append(left, actions);
       card.append(header, metaPopover, menuPopover);
+      if (summaryHovercard) {
+        card.appendChild(summaryHovercard);
+      }
 
       if (mode === "popup" && ctx.message?.subject) {
         const subjectBar = document.createElement("div");
@@ -1902,6 +2203,95 @@
 
       pop.append(colorHeading, colorGroup, catHeading, chips);
       return pop;
+    }
+
+    function renderSummaryHovercard(id, thread, activeCategory) {
+      const card = document.createElement("div");
+      card.id = id;
+      card.className = "sn-hovercard";
+      card.setAttribute("popover", "hint");
+      card.setAttribute("role", "tooltip");
+
+      const head = document.createElement("div");
+      head.className = "sn-hc-head";
+
+      const headLeft = document.createElement("div");
+      headLeft.className = "sn-hc-head-left";
+      const dot = document.createElement("span");
+      dot.className = "sn-status-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const title = document.createElement("span");
+      title.textContent = activeCategory || t("uiTitle");
+      headLeft.append(dot, title);
+
+      if (thread.resolved) {
+        const resPill = document.createElement("span");
+        resPill.className = "sn-pill-resolved";
+        resPill.textContent = t("uiResolvedBadge");
+        headLeft.appendChild(resPill);
+      }
+
+      const countEl = document.createElement("span");
+      countEl.className = "sn-count-pill";
+      countEl.textContent =
+        thread.comments.length === 1
+          ? t("uiCommentSingular")
+          : t("uiCommentPlural", String(thread.comments.length));
+
+      head.append(headLeft, countEl);
+      card.appendChild(head);
+
+      const maxShown = 4;
+      const omitted = Math.max(0, thread.comments.length - maxShown);
+      if (omitted > 0) {
+        const older = document.createElement("div");
+        older.className = "sn-hc-older";
+        older.textContent = t("uiSummaryMoreOlder", String(omitted));
+        card.appendChild(older);
+      }
+
+      const list = document.createElement("div");
+      list.className = "sn-hc-list";
+      const recent = thread.comments.slice(-maxShown);
+      for (const comment of recent) {
+        const row = document.createElement("div");
+        row.className = "sn-hc-item";
+
+        const meta = document.createElement("div");
+        meta.className = "sn-hc-meta";
+
+        const av = document.createElement("span");
+        av.className = "sn-hc-avatar";
+        av.setAttribute("aria-hidden", "true");
+        const pal = getAuthorColor(comment.author.email || comment.author.name);
+        av.style.backgroundColor = pal.bg;
+        av.style.color = pal.fg;
+        av.textContent = getAuthorInitials(comment.author.name, comment.author.email);
+
+        const author = document.createElement("span");
+        author.className = "sn-hc-author";
+        author.textContent = comment.author.name;
+
+        const time = document.createElement("span");
+        time.className = "sn-hc-time";
+        time.textContent = formatRelativeTime(comment.createdAt);
+
+        meta.append(av, author, time);
+
+        const body = document.createElement("div");
+        body.className = "sn-hc-body";
+        body.textContent = comment.body;
+
+        row.append(meta, body);
+        list.appendChild(row);
+      }
+
+      const foot = document.createElement("div");
+      foot.className = "sn-hc-foot";
+      foot.textContent = t("uiSummaryClickHint");
+
+      card.append(list, foot);
+      return card;
     }
 
     function renderOverflowPopover(id, hasComments, isCollapsed) {

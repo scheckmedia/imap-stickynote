@@ -15,7 +15,10 @@ import {
   loadSettings,
   saveSettings
 } from "../shared/settings.js";
-import { getTargetKeyFromMessageHeader } from "../shared/note-format.js";
+import {
+  buildCommentSummary,
+  getTargetKeyFromMessageHeader
+} from "../shared/note-format.js";
 import { t } from "../shared/i18n.js";
 import {
   appendDebugLog,
@@ -156,6 +159,12 @@ async function updateTabActionBadge(tabId, thread, settings) {
     }
 
     await browser.messageDisplayAction.enable(tabId);
+    if (typeof browser.messageDisplayAction.setLabel === "function") {
+      await browser.messageDisplayAction.setLabel({
+        tabId,
+        label: t("uiTitle")
+      });
+    }
 
     if (!thread || thread.comments.length === 0) {
       await browser.messageDisplayAction.setBadgeText({ tabId, text: "" });
@@ -167,6 +176,14 @@ async function updateTabActionBadge(tabId, thread, settings) {
     }
 
     const catPrefix = thread.category ? `[${thread.category}] ` : "";
+    const { lines: summaryLines, omittedCount } = buildCommentSummary(thread, {
+      maxComments: 3,
+      maxBodyLength: 64
+    });
+    const summaryBlock = [
+      ...(omittedCount > 0 ? [`(${t("uiSummaryMoreOlder", String(omittedCount))})`] : []),
+      ...summaryLines
+    ].join("\n");
 
     if (thread.resolved) {
       await browser.messageDisplayAction.setBadgeText({ tabId, text: "✓" });
@@ -174,9 +191,10 @@ async function updateTabActionBadge(tabId, thread, settings) {
         tabId,
         color: "#2e7d32"
       });
+      const header = t("actionTitleResolved", [catPrefix, String(thread.comments.length)]);
       await browser.messageDisplayAction.setTitle({
         tabId,
-        title: t("actionTitleResolved", [catPrefix, String(thread.comments.length)])
+        title: summaryBlock ? `${header}\n${summaryBlock}` : header
       });
     } else {
       const countText =
@@ -187,12 +205,13 @@ async function updateTabActionBadge(tabId, thread, settings) {
         tabId,
         color: badgeColor
       });
+      const header =
+        thread.comments.length === 1
+          ? t("actionTitleOneComment", [catPrefix])
+          : t("actionTitleManyComments", [catPrefix, String(thread.comments.length)]);
       await browser.messageDisplayAction.setTitle({
         tabId,
-        title:
-          thread.comments.length === 1
-            ? t("actionTitleOneComment", [catPrefix])
-            : t("actionTitleManyComments", [catPrefix, String(thread.comments.length)])
+        title: summaryBlock ? `${header}\n${summaryBlock}` : header
       });
     }
   } catch (err) {

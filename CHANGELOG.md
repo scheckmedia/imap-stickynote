@@ -2,6 +2,11 @@
 
 All notable changes to **IMAP StickyNote** are documented in this file.
 
+## [1.6.0] - 2026-12-12
+### Added
+- **Collapsed-bar Comment Summary Hovercard:** Hovering or focusing the collapsed sticky note preview opens a lightweight `popover="hint"` summary showing category, status, and the latest 4 comments without expanding the card.
+- **Toolbar Button Hover Summary:** Hovering the compact `Sticky Note` message-header button displays a multi-line tooltip with the latest 3 comments while keeping the button label short via `setLabel`.
+
 ## [1.5.0] - 2026-12-12
 ### Changed
 - **Modern, compact sticky note redesign:** Single compact header row with native `popover="auto"` Color/Category picker and `⋯` overflow menu, crisp inline SVG icons, flat comment timeline with hover/focus-revealed actions, and a lean 1-line auto-growing reply composer (~45% less vertical height).

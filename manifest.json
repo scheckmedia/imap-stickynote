@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "__MSG_extDescription__",
   "author": "scheckmedia",
   "homepage_url": "https://github.com/scheckmedia/imap-stickynote",
@@ -26,6 +26,7 @@
   },
   "message_display_action": {
     "default_title": "__MSG_actionDefaultTitle__",
+    "default_label": "__MSG_uiTitle__",
     "default_icon": {
       "16": "icons/icon.svg",
       "32": "icons/icon.svg"

@@ -25,6 +25,8 @@ const EN_FALLBACK = {
   tagResolved: "✓ Note resolved",
   uiUnknownAuthor: "Unknown",
   uiNoSubject: "(No subject)",
+  uiSummaryMoreOlder: "+$1 older",
+  uiSummaryClickHint: "Click to expand & reply",
   errEmptyComment: "Comment cannot be empty.",
   errCommentNotFound: "Comment was not found (it may have already been deleted).",
   errAccountNotFound: 'Account "$1" was not found.',

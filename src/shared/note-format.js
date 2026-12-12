@@ -538,3 +538,39 @@ function compareTimestamps(a, b) {
   const tb = Date.parse(b) || 0;
   return ta - tb;
 }
+
+/**
+ * Build compact single-line summary bullets for the latest comments of a thread
+ * (used in the toolbar button hover tooltip and summary previews).
+ *
+ * @param {object | null | undefined} thread
+ * @param {{ maxComments?: number, maxBodyLength?: number }} [options]
+ * @returns {{ lines: string[], omittedCount: number }}
+ */
+export function buildCommentSummary(
+  thread,
+  { maxComments = 3, maxBodyLength = 68 } = {}
+) {
+  const comments = Array.isArray(thread?.comments) ? thread.comments : [];
+  if (comments.length === 0) {
+    return { lines: [], omittedCount: 0 };
+  }
+
+  const limit = Math.max(1, maxComments);
+  const omittedCount = Math.max(0, comments.length - limit);
+  const recent = comments.slice(-limit);
+
+  const lines = recent.map((c) => {
+    const author = String(c?.author?.name || "Unknown").trim();
+    const compactBody = String(c?.body || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const clipped =
+      compactBody.length > maxBodyLength
+        ? `${compactBody.slice(0, Math.max(1, maxBodyLength - 1)).trimEnd()}…`
+        : compactBody;
+    return `• ${author}: ${clipped}`;
+  });
+
+  return { lines, omittedCount };
+}
