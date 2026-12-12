@@ -2,6 +2,11 @@
 
 All notable changes to **IMAP StickyNote** are documented in this file.
 
+## [1.5.0] - 2026-12-12
+### Changed
+- **Modern, compact sticky note redesign:** Single compact header row with native `popover="auto"` Color/Category picker and `⋯` overflow menu, crisp inline SVG icons, flat comment timeline with hover/focus-revealed actions, and a lean 1-line auto-growing reply composer (~45% less vertical height).
+- **Adaptive Dark/Light theme (`cardTheme: "auto"` default):** Blends seamlessly into Thunderbird's dark and light themes with subtle color-tinted surfaces and a 3px accent stripe; optional **Soft pastel paper** mode available in Settings.
+
 ## [1.4.0] - 2026-12-11
 ### Added
 - Full internationalization (`_locales/en` and `_locales/de`) using Thunderbird's native `browser.i18n` API (`default_locale: "en"`), including locale-aware relative/exact timestamps and localized default categories.

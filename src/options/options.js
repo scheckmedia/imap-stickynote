@@ -125,6 +125,7 @@ function readCategoriesFromDom() {
 
 function populateForm(settings) {
   form.elements.displayMode.value = settings.displayMode;
+  form.elements.cardTheme.value = settings.cardTheme;
   form.elements.inlineBehavior.value = settings.inlineBehavior;
   form.elements.inlinePosition.value = settings.inlinePosition;
   form.elements.defaultColor.value = settings.defaultColor;
@@ -142,6 +143,7 @@ function populateForm(settings) {
 function readForm() {
   return normalizeSettings({
     displayMode: form.elements.displayMode.value,
+    cardTheme: form.elements.cardTheme.value,
     inlineBehavior: form.elements.inlineBehavior.value,
     inlinePosition: form.elements.inlinePosition.value,
     defaultColor: form.elements.defaultColor.value,

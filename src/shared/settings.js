@@ -49,6 +49,8 @@ export const DEFAULT_CATEGORIES = Object.freeze(
 export const DEFAULT_SETTINGS = Object.freeze({
   // "both" | "inline" | "popup"
   displayMode: "both",
+  // "auto" (follows Thunderbird dark/light) | "paper" (soft pastel sticky card)
+  cardTheme: "auto",
   // "when-notes" | "always" | "collapsed"
   inlineBehavior: "when-notes",
   // "top" | "floating"
@@ -74,6 +76,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 });
 
 const VALID_DISPLAY_MODES = new Set(["both", "inline", "popup"]);
+const VALID_CARD_THEMES = new Set(["auto", "paper"]);
 const VALID_INLINE_BEHAVIORS = new Set(["when-notes", "always", "collapsed"]);
 const VALID_INLINE_POSITIONS = new Set(["top", "floating"]);
 const VALID_COLOR_SET = new Set(VALID_NOTE_COLORS);
@@ -143,6 +146,10 @@ export function normalizeSettings(raw) {
     ? input.displayMode
     : DEFAULT_SETTINGS.displayMode;
 
+  const cardTheme = VALID_CARD_THEMES.has(input.cardTheme)
+    ? input.cardTheme
+    : DEFAULT_SETTINGS.cardTheme;
+
   const inlineBehavior = VALID_INLINE_BEHAVIORS.has(input.inlineBehavior)
     ? input.inlineBehavior
     : DEFAULT_SETTINGS.inlineBehavior;
@@ -197,6 +204,7 @@ export function normalizeSettings(raw) {
 
   return {
     displayMode,
+    cardTheme,
     inlineBehavior,
     inlinePosition,
     folderName,

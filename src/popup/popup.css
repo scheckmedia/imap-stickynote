@@ -1,8 +1,8 @@
 :root {
-  --popup-bg-light: #fff9c4;
-  --popup-bg-dark: #222016;
-  --popup-text-light: #2b2108;
-  --popup-text-dark: #f7ecc1;
+  --popup-bg-light: #fffdf4;
+  --popup-bg-dark: #23211a;
+  --popup-text-light: #1e1a0e;
+  --popup-text-dark: #f3f1ea;
 
   --popup-bg: var(--popup-bg-light);
   --popup-text: var(--popup-text-light);
@@ -24,9 +24,9 @@ html,
 body {
   margin: 0;
   padding: 0;
-  width: 420px;
-  min-height: 220px;
-  max-height: 580px;
+  width: 390px;
+  min-height: 180px;
+  max-height: 540px;
   background: var(--popup-bg);
   color: var(--popup-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -35,10 +35,10 @@ body {
 
 #popup-root {
   width: 100%;
-  min-height: 220px;
+  min-height: 180px;
 }
 
 .popup-loading {
-  padding: 18px 16px;
-  font-size: 13.5px;
+  padding: 16px;
+  font-size: 13px;
 }

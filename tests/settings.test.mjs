@@ -29,6 +29,7 @@ test("normalizeSettings returns defaults for empty or invalid input", () => {
 test("normalizeSettings sanitizes folderName, authorName, and clamps syncIntervalMinutes", () => {
   const result = normalizeSettings({
     displayMode: "inline",
+    cardTheme: "paper",
     inlineBehavior: "collapsed",
     inlinePosition: "floating",
     folderName: "Team/Sticky\r\nNotes\\",
@@ -39,6 +40,7 @@ test("normalizeSettings sanitizes folderName, authorName, and clamps syncInterva
   });
 
   assert.equal(result.displayMode, "inline");
+  assert.equal(result.cardTheme, "paper");
   assert.equal(result.inlineBehavior, "collapsed");
   assert.equal(result.inlinePosition, "floating");
   assert.equal(result.folderName, "TeamStickyNotes");

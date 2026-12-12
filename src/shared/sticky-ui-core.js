@@ -1,10 +1,12 @@
 /**
- * Shared StickyNote Discussion UI (Google-Docs-style comments on a color-coded sticky note).
+ * Shared StickyNote Discussion UI — sleek, compact, dark/light-adaptive design.
  * Loaded both as a classic script in Thunderbird's messageDisplay content script
- * and via <script> in popup.html so both views share identical UX and styling.
+ * (mounted in an isolated Shadow DOM) and via <script> in popup.html.
  */
 (function initStickyUiCore(global) {
   "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
 
   function getUiLocale() {
     try {
@@ -27,6 +29,12 @@
     uiCommentPlural: "$1 comments",
     uiResolvedBadge: "Resolved",
     uiRefreshTitle: "Refresh from IMAP folder",
+    uiRefreshMenu: "Refresh from IMAP",
+    uiSettingsMenu: "Settings",
+    uiDeleteMenu: "Delete entire note",
+    uiMoreTitle: "More actions",
+    uiColorCategoryTitle: "Change color & category",
+    uiSendTitle: "Send (Enter · Shift+Enter for newline)",
     uiReopen: "Reopen",
     uiResolve: "✓ Resolve",
     uiReopenTitle: "Reopen discussion",
@@ -43,7 +51,8 @@
     uiLauncherAdd: "+ Sticky Note",
     uiLauncherCount: "Sticky Note ($1)",
     uiSelectMessage: "Please select an email first to view or add sticky notes.",
-    uiStorageMessageNotice: "This is an internal IMAP StickyNote storage message. Select a regular email to view notes.",
+    uiStorageMessageNotice:
+      "This is an internal IMAP StickyNote storage message. Select a regular email to view notes.",
     uiActionFailed: "Action failed.",
     uiConnectionError: "Connection error to background service.",
     uiCategoryLabel: "Category:",
@@ -59,9 +68,11 @@
     uiDeleting: "Deleting…",
     uiCancel: "Cancel",
     uiResolvedBy: "Resolved by $1 ($2)",
-    uiSyncHint: 'Sync tip: Right-click IMAP folder "$1" → Properties → enable "When getting new messages for this account, always check this folder" so teammate comments appear automatically.',
+    uiSyncHint:
+      'Sync tip: Right-click IMAP folder "$1" → Properties → enable "When getting new messages for this account, always check this folder" so teammate comments appear automatically.',
     uiDismissHintTitle: "Dismiss tip",
-    uiEmptyPrompt: "No comments on this email yet. Optionally choose a category & color and start a discussion shared via IMAP.",
+    uiEmptyPrompt:
+      "No comments on this email yet. Click the color dot to tag priority or write a note below.",
     uiJustNow: "just now",
     uiEdited: "(edited)",
     uiEditedTooltip: "Edited: $1",
@@ -107,12 +118,12 @@
   }
 
   const COLOR_OPTIONS = [
-    { key: "yellow", labelKey: "colorYellow", swatch: "#facc15", border: "#b45309" },
-    { key: "red", labelKey: "colorRed", swatch: "#f87171", border: "#b91c1c" },
-    { key: "orange", labelKey: "colorOrange", swatch: "#fb923c", border: "#c2410c" },
-    { key: "blue", labelKey: "colorBlue", swatch: "#60a5fa", border: "#0369a1" },
-    { key: "green", labelKey: "colorGreen", swatch: "#4ade80", border: "#15803d" },
-    { key: "purple", labelKey: "colorPurple", swatch: "#c084fc", border: "#7e22ce" }
+    { key: "yellow", labelKey: "colorYellow", swatch: "#eab308", border: "#a16207" },
+    { key: "red", labelKey: "colorRed", swatch: "#ef4444", border: "#b91c1c" },
+    { key: "orange", labelKey: "colorOrange", swatch: "#f97316", border: "#c2410c" },
+    { key: "blue", labelKey: "colorBlue", swatch: "#38bdf8", border: "#0369a1" },
+    { key: "green", labelKey: "colorGreen", swatch: "#22c55e", border: "#15803d" },
+    { key: "purple", labelKey: "colorPurple", swatch: "#a855f7", border: "#7e22ce" }
   ];
 
   const AVATAR_PALETTE = [
@@ -125,6 +136,76 @@
     { bg: "#4f46e5", fg: "#ffffff" },
     { bg: "#b45309", fg: "#ffffff" }
   ];
+
+  /**
+   * Build crisp 1.75px-stroke Lucide-style SVG icons using DOM APIs (no innerHTML).
+   */
+  const ICON_PATHS = {
+    check: [["path", { d: "M20 6 9 17l-5-5" }]],
+    rotateCcw: [
+      ["path", { d: "M3 12a9 9 0 1 0 3-6.7L3 8" }],
+      ["path", { d: "M3 3v5h5" }]
+    ],
+    more: [
+      ["circle", { cx: "12", cy: "12", r: "1.4", fill: "currentColor", stroke: "none" }],
+      ["circle", { cx: "19", cy: "12", r: "1.4", fill: "currentColor", stroke: "none" }],
+      ["circle", { cx: "5", cy: "12", r: "1.4", fill: "currentColor", stroke: "none" }]
+    ],
+    refresh: [
+      ["path", { d: "M21 12a9 9 0 1 1-2.64-6.36L21 8" }],
+      ["path", { d: "M21 3v5h-5" }]
+    ],
+    settings: [
+      ["circle", { cx: "12", cy: "12", r: "3" }],
+      [
+        "path",
+        {
+          d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+        }
+      ]
+    ],
+    trash: [
+      ["path", { d: "M3 6h18" }],
+      ["path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" }],
+      ["path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" }]
+    ],
+    pencil: [
+      ["path", { d: "M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" }]
+    ],
+    chevronUp: [["path", { d: "m18 15-6-6-6 6" }]],
+    chevronDown: [["path", { d: "m6 9 6 6 6-6" }]],
+    x: [
+      ["path", { d: "M18 6 6 18" }],
+      ["path", { d: "m6 6 12 12" }]
+    ],
+    send: [
+      ["path", { d: "m5 12 7-7 7 7" }],
+      ["path", { d: "M12 19V5" }]
+    ]
+  };
+
+  function createIcon(name, size = 14) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.9");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    const shapes = ICON_PATHS[name] || [];
+    for (const [tag, attrs] of shapes) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      svg.appendChild(el);
+    }
+    return svg;
+  }
 
   function getAuthorInitials(name, email) {
     const src = (name || email || "?").trim();
@@ -151,7 +232,10 @@
     const abs = Math.abs(diffSeconds);
 
     try {
-      const rtf = new Intl.RelativeTimeFormat(getUiLocale(), { numeric: "auto" });
+      const rtf = new Intl.RelativeTimeFormat(getUiLocale(), {
+        numeric: "auto",
+        style: "short"
+      });
       if (abs < 45) return t("uiJustNow");
       if (abs < 3600) return rtf.format(Math.round(diffSeconds / 60), "minute");
       if (abs < 86400) return rtf.format(Math.round(diffSeconds / 3600), "hour");
@@ -193,12 +277,43 @@
     });
   }
 
+  /**
+   * Position a native popover near its trigger button when CSS anchor positioning
+   * (`position-area`) is not supported (e.g., Thunderbird 128–146).
+   */
+  function attachPopoverFallbackPosition(triggerBtn, popoverEl, align = "left") {
+    const supportsAnchor =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("position-area", "bottom");
+    if (supportsAnchor) return;
+
+    popoverEl.addEventListener("beforetoggle", (ev) => {
+      if (ev.newState !== "open") return;
+      const rect = triggerBtn.getBoundingClientRect();
+      const top = Math.min(window.innerHeight - 16, rect.bottom + 6);
+      popoverEl.style.position = "fixed";
+      popoverEl.style.top = `${Math.max(8, top)}px`;
+      if (align === "right") {
+        const rightOffset = Math.max(8, window.innerWidth - rect.right);
+        popoverEl.style.left = "auto";
+        popoverEl.style.right = `${rightOffset}px`;
+      } else {
+        const left = Math.min(window.innerWidth - 240, Math.max(8, rect.left));
+        popoverEl.style.left = `${left}px`;
+        popoverEl.style.right = "auto";
+      }
+    });
+  }
+
+  let uidCounter = 0;
+
   const STICKY_CSS = `
     :host {
       all: initial;
       display: block;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.45;
       box-sizing: border-box;
     }
@@ -219,184 +334,244 @@
       border: 0;
     }
 
-    /* Color-coded sticky note card: explicitly light color-scheme with explicit background,
-       color, and accent-color so email dark-mode styles never break readability. */
+    /* =====================================================================
+       Adaptive Theme (default: matches Thunderbird dark/light mode seamlessly)
+       ===================================================================== */
     .sn-card {
-      --sn-paper: #fff9c4;
-      --sn-header: #fae881;
-      --sn-border: #e0c251;
-      --sn-stripe: #d99b07;
-      --sn-ink: #2b2108;
-      --sn-muted: #665018;
-      --sn-accent: #b45309;
-      --sn-pill-bg: rgba(120, 74, 0, 0.14);
-      --sn-pill-fg: #523600;
-      --sn-cat-bg: #d99b07;
-      --sn-cat-fg: #ffffff;
-      --sn-btn-bg: #f5cc3b;
-      --sn-btn-hover: #ecc026;
-      --sn-btn-border: #c4971a;
-      --sn-btn-fg: #2b2108;
-      --sn-input-bg: #fffef4;
-      --sn-input-border: #d4b247;
-      --sn-scroll-thumb: #c9a73a;
-      --sn-scroll-track: #fff5a8;
+      --sn-bg-l: #fffdf4;
+      --sn-bg-d: #23211a;
+      --sn-surface-l: #f8f3df;
+      --sn-surface-d: #2d291f;
+      --sn-popover-l: #ffffff;
+      --sn-popover-d: #26252c;
+      --sn-border-l: #e7dcba;
+      --sn-border-d: #3c3626;
+      --sn-divider-l: rgba(120, 95, 25, 0.14);
+      --sn-divider-d: rgba(255, 240, 190, 0.09);
+      --sn-stripe: #eab308;
+      --sn-ink-l: #1e1a0e;
+      --sn-ink-d: #f3f1ea;
+      --sn-muted-l: #6e644b;
+      --sn-muted-d: #a69f8c;
+      --sn-accent-l: #b45309;
+      --sn-accent-d: #facc15;
+      --sn-hover-l: rgba(0, 0, 0, 0.06);
+      --sn-hover-d: rgba(255, 255, 255, 0.08);
+      --sn-cat-bg-l: rgba(217, 155, 7, 0.16);
+      --sn-cat-bg-d: rgba(234, 179, 8, 0.18);
+      --sn-cat-fg-l: #854d0e;
+      --sn-cat-fg-d: #fde047;
+      --sn-send-bg: #d97706;
+      --sn-send-fg: #ffffff;
 
-      color-scheme: only light;
-      background: var(--sn-paper);
+      --sn-bg: var(--sn-bg-l);
+      --sn-surface: var(--sn-surface-l);
+      --sn-popover: var(--sn-popover-l);
+      --sn-border: var(--sn-border-l);
+      --sn-divider: var(--sn-divider-l);
+      --sn-ink: var(--sn-ink-l);
+      --sn-muted: var(--sn-muted-l);
+      --sn-accent: var(--sn-accent-l);
+      --sn-hover: var(--sn-hover-l);
+      --sn-cat-bg: var(--sn-cat-bg-l);
+      --sn-cat-fg: var(--sn-cat-fg-l);
+
+      color-scheme: light dark;
+      background: var(--sn-bg);
       color: var(--sn-ink);
       accent-color: var(--sn-accent);
       border: 1px solid var(--sn-border);
-      border-left: 5px solid var(--sn-stripe);
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(45, 32, 4, 0.14);
+      border-left: 3px solid var(--sn-stripe);
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
       overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.45;
     }
 
+    @media (prefers-color-scheme: dark) {
+      .sn-card[data-theme="auto"] {
+        --sn-bg: var(--sn-bg-d);
+        --sn-surface: var(--sn-surface-d);
+        --sn-popover: var(--sn-popover-d);
+        --sn-border: var(--sn-border-d);
+        --sn-divider: var(--sn-divider-d);
+        --sn-ink: var(--sn-ink-d);
+        --sn-muted: var(--sn-muted-d);
+        --sn-accent: var(--sn-accent-d);
+        --sn-hover: var(--sn-hover-d);
+        --sn-cat-bg: var(--sn-cat-bg-d);
+        --sn-cat-fg: var(--sn-cat-fg-d);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      .sn-card[data-theme="auto"] {
+        --sn-bg: light-dark(var(--sn-bg-l), var(--sn-bg-d));
+        --sn-surface: light-dark(var(--sn-surface-l), var(--sn-surface-d));
+        --sn-popover: light-dark(var(--sn-popover-l), var(--sn-popover-d));
+        --sn-border: light-dark(var(--sn-border-l), var(--sn-border-d));
+        --sn-divider: light-dark(var(--sn-divider-l), var(--sn-divider-d));
+        --sn-ink: light-dark(var(--sn-ink-l), var(--sn-ink-d));
+        --sn-muted: light-dark(var(--sn-muted-l), var(--sn-muted-d));
+        --sn-accent: light-dark(var(--sn-accent-l), var(--sn-accent-d));
+        --sn-hover: light-dark(var(--sn-hover-l), var(--sn-hover-d));
+        --sn-cat-bg: light-dark(var(--sn-cat-bg-l), var(--sn-cat-bg-d));
+        --sn-cat-fg: light-dark(var(--sn-cat-fg-l), var(--sn-cat-fg-d));
+      }
+    }
+
+    /* Soft Pastel Paper mode: explicitly forced light color-scheme with explicit bg/ink/accent */
+    .sn-card[data-theme="paper"] {
+      color-scheme: only light;
+      --sn-bg-l: #fefae3;
+      --sn-surface-l: #f6eed0;
+      --sn-border-l: #e5d6a7;
+      --sn-bg: var(--sn-bg-l);
+      --sn-surface: var(--sn-surface-l);
+      --sn-popover: #ffffff;
+      --sn-border: var(--sn-border-l);
+      --sn-divider: var(--sn-divider-l);
+      --sn-ink: var(--sn-ink-l);
+      --sn-muted: var(--sn-muted-l);
+      --sn-accent: var(--sn-accent-l);
+      --sn-hover: var(--sn-hover-l);
+      --sn-cat-bg: var(--sn-cat-bg-l);
+      --sn-cat-fg: var(--sn-cat-fg-l);
+      background: var(--sn-bg);
+      color: var(--sn-ink);
+      accent-color: var(--sn-accent);
+    }
+
+    /* Per-color palettes (refined, calm, high-contrast in both light & dark) */
     .sn-card[data-color="red"] {
-      --sn-paper: #ffe4e6;
-      --sn-header: #fecdd3;
-      --sn-border: #f59ea7;
-      --sn-stripe: #dc2626;
-      --sn-ink: #450a0a;
-      --sn-muted: #7f1d1d;
-      --sn-accent: #dc2626;
-      --sn-pill-bg: rgba(185, 28, 28, 0.14);
-      --sn-pill-fg: #7f1d1d;
-      --sn-cat-bg: #dc2626;
-      --sn-cat-fg: #ffffff;
-      --sn-btn-bg: #ef4444;
-      --sn-btn-hover: #dc2626;
-      --sn-btn-border: #b91c1c;
-      --sn-btn-fg: #ffffff;
-      --sn-input-bg: #fff7f8;
-      --sn-input-border: #f08e99;
-      --sn-scroll-thumb: #e57380;
-      --sn-scroll-track: #ffd6db;
+      --sn-bg-l: #fff6f7;
+      --sn-bg-d: #271b1e;
+      --sn-surface-l: #fdecef;
+      --sn-surface-d: #332126;
+      --sn-border-l: #f2ccd2;
+      --sn-border-d: #4c2a31;
+      --sn-divider-l: rgba(185, 28, 28, 0.12);
+      --sn-divider-d: rgba(254, 202, 202, 0.09);
+      --sn-stripe: #ef4444;
+      --sn-accent-l: #dc2626;
+      --sn-accent-d: #f87171;
+      --sn-cat-bg-l: rgba(220, 38, 38, 0.12);
+      --sn-cat-bg-d: rgba(239, 68, 68, 0.2);
+      --sn-cat-fg-l: #b91c1c;
+      --sn-cat-fg-d: #fca5a5;
+      --sn-send-bg: #dc2626;
     }
 
     .sn-card[data-color="orange"] {
-      --sn-paper: #ffedd5;
-      --sn-header: #fed7aa;
-      --sn-border: #f3b172;
-      --sn-stripe: #ea580c;
-      --sn-ink: #431407;
-      --sn-muted: #7c2d12;
-      --sn-accent: #ea580c;
-      --sn-pill-bg: rgba(194, 65, 12, 0.14);
-      --sn-pill-fg: #7c2d12;
-      --sn-cat-bg: #ea580c;
-      --sn-cat-fg: #ffffff;
-      --sn-btn-bg: #f97316;
-      --sn-btn-hover: #ea580c;
-      --sn-btn-border: #c2410c;
-      --sn-btn-fg: #ffffff;
-      --sn-input-bg: #fff9f2;
-      --sn-input-border: #eba868;
-      --sn-scroll-thumb: #e0914a;
-      --sn-scroll-track: #ffe2be;
+      --sn-bg-l: #fff8f2;
+      --sn-bg-d: #271f18;
+      --sn-surface-l: #fceee1;
+      --sn-surface-d: #33271d;
+      --sn-border-l: #f1d4ba;
+      --sn-border-d: #4c3624;
+      --sn-divider-l: rgba(194, 65, 12, 0.12);
+      --sn-divider-d: rgba(254, 215, 170, 0.09);
+      --sn-stripe: #f97316;
+      --sn-accent-l: #ea580c;
+      --sn-accent-d: #fb923c;
+      --sn-cat-bg-l: rgba(234, 88, 12, 0.13);
+      --sn-cat-bg-d: rgba(249, 115, 22, 0.2);
+      --sn-cat-fg-l: #c2410c;
+      --sn-cat-fg-d: #fdba74;
+      --sn-send-bg: #ea580c;
     }
 
     .sn-card[data-color="blue"] {
-      --sn-paper: #e0f2fe;
-      --sn-header: #bae6fd;
-      --sn-border: #7cc4ed;
-      --sn-stripe: #0284c7;
-      --sn-ink: #082f49;
-      --sn-muted: #0c4a6e;
-      --sn-accent: #0284c7;
-      --sn-pill-bg: rgba(2, 132, 199, 0.15);
-      --sn-pill-fg: #0c4a6e;
-      --sn-cat-bg: #0284c7;
-      --sn-cat-fg: #ffffff;
-      --sn-btn-bg: #0ea5e9;
-      --sn-btn-hover: #0284c7;
-      --sn-btn-border: #0369a1;
-      --sn-btn-fg: #ffffff;
-      --sn-input-bg: #f5fbff;
-      --sn-input-border: #7cc4ed;
-      --sn-scroll-thumb: #59addc;
-      --sn-scroll-track: #cdeafe;
+      --sn-bg-l: #f5faff;
+      --sn-bg-d: #17212b;
+      --sn-surface-l: #e7f3fe;
+      --sn-surface-d: #1f2d3b;
+      --sn-border-l: #c4dff7;
+      --sn-border-d: #294157;
+      --sn-divider-l: rgba(2, 132, 199, 0.13);
+      --sn-divider-d: rgba(186, 230, 253, 0.09);
+      --sn-stripe: #38bdf8;
+      --sn-accent-l: #0284c7;
+      --sn-accent-d: #38bdf8;
+      --sn-cat-bg-l: rgba(2, 132, 199, 0.12);
+      --sn-cat-bg-d: rgba(56, 189, 248, 0.18);
+      --sn-cat-fg-l: #0369a1;
+      --sn-cat-fg-d: #7dd3fc;
+      --sn-send-bg: #0284c7;
     }
 
     .sn-card[data-color="green"] {
-      --sn-paper: #dcfce7;
-      --sn-header: #bbf7d0;
-      --sn-border: #7fd49c;
-      --sn-stripe: #16a34a;
-      --sn-ink: #052e16;
-      --sn-muted: #14532d;
-      --sn-accent: #16a34a;
-      --sn-pill-bg: rgba(22, 163, 74, 0.15);
-      --sn-pill-fg: #14532d;
-      --sn-cat-bg: #16a34a;
-      --sn-cat-fg: #ffffff;
-      --sn-btn-bg: #22c55e;
-      --sn-btn-hover: #16a34a;
-      --sn-btn-border: #15803d;
-      --sn-btn-fg: #ffffff;
-      --sn-input-bg: #f4fef7;
-      --sn-input-border: #7fd49c;
-      --sn-scroll-thumb: #5bbf7d;
-      --sn-scroll-track: #c9f7da;
+      --sn-bg-l: #f4fcf6;
+      --sn-bg-d: #17241d;
+      --sn-surface-l: #e5f7eb;
+      --sn-surface-d: #1f3127;
+      --sn-border-l: #c0e6cd;
+      --sn-border-d: #294736;
+      --sn-divider-l: rgba(22, 163, 74, 0.13);
+      --sn-divider-d: rgba(187, 247, 208, 0.09);
+      --sn-stripe: #22c55e;
+      --sn-accent-l: #16a34a;
+      --sn-accent-d: #4ade80;
+      --sn-cat-bg-l: rgba(22, 163, 74, 0.13);
+      --sn-cat-bg-d: rgba(34, 197, 94, 0.18);
+      --sn-cat-fg-l: #15803d;
+      --sn-cat-fg-d: #86efac;
+      --sn-send-bg: #16a34a;
     }
 
     .sn-card[data-color="purple"] {
-      --sn-paper: #f3e8ff;
-      --sn-header: #e9d5ff;
-      --sn-border: #c59cf2;
-      --sn-stripe: #9333ea;
-      --sn-ink: #2e1065;
-      --sn-muted: #581c87;
-      --sn-accent: #9333ea;
-      --sn-pill-bg: rgba(147, 51, 234, 0.14);
-      --sn-pill-fg: #581c87;
-      --sn-cat-bg: #9333ea;
-      --sn-cat-fg: #ffffff;
-      --sn-btn-bg: #a855f7;
-      --sn-btn-hover: #9333ea;
-      --sn-btn-border: #7e22ce;
-      --sn-btn-fg: #ffffff;
-      --sn-input-bg: #fbf7ff;
-      --sn-input-border: #c59cf2;
-      --sn-scroll-thumb: #ae7be8;
-      --sn-scroll-track: #ead8ff;
+      --sn-bg-l: #faf6ff;
+      --sn-bg-d: #211b2a;
+      --sn-surface-l: #f1e8fd;
+      --sn-surface-d: #2c2339;
+      --sn-border-l: #dccbf5;
+      --sn-border-d: #403057;
+      --sn-divider-l: rgba(147, 51, 234, 0.12);
+      --sn-divider-d: rgba(233, 213, 255, 0.09);
+      --sn-stripe: #a855f7;
+      --sn-accent-l: #9333ea;
+      --sn-accent-d: #c084fc;
+      --sn-cat-bg-l: rgba(147, 51, 234, 0.12);
+      --sn-cat-bg-d: rgba(168, 85, 247, 0.2);
+      --sn-cat-fg-l: #7e22ce;
+      --sn-cat-fg-d: #d8b4fe;
+      --sn-send-bg: #9333ea;
     }
 
     .sn-card.sn-resolved {
-      --sn-paper: #f3f6ec;
-      --sn-header: #e2eed8;
-      --sn-border: #b7cc9c;
-      --sn-stripe: #2e7d32;
-      --sn-ink: #1b2e19;
-      --sn-muted: #395537;
-      --sn-accent: #2e7d32;
+      --sn-bg-l: #f5f9f6;
+      --sn-bg-d: #1a231e;
+      --sn-border-l: #c6decb;
+      --sn-border-d: #2c4034;
+      --sn-stripe: #22c55e;
+      --sn-accent-l: #16a34a;
+      --sn-accent-d: #4ade80;
     }
 
     .sn-card.sn-mode-inline {
-      margin: 8px 10px 12px 10px;
-      max-width: 780px;
+      margin: 8px 12px 10px 12px;
+      max-width: 720px;
     }
 
     .sn-card.sn-mode-floating {
       position: fixed;
       top: 10px;
       right: 12px;
-      width: min(370px, calc(100vw - 24px));
+      width: min(350px, calc(100vw - 24px));
       max-height: calc(100vh - 24px);
       display: flex;
       flex-direction: column;
       z-index: 2147483000;
-      box-shadow: 0 8px 28px rgba(45, 32, 4, 0.28);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
     }
 
     .sn-card.sn-mode-popup {
       border-radius: 0;
       border: none;
-      border-left: 5px solid var(--sn-stripe);
+      border-left: 3px solid var(--sn-stripe);
       box-shadow: none;
       min-height: 100vh;
       display: flex;
@@ -407,93 +582,149 @@
     .sn-launcher-wrap {
       display: flex;
       justify-content: flex-end;
-      padding: 6px 10px 2px 10px;
+      padding: 6px 12px 2px;
     }
 
     .sn-launcher-btn {
-      color-scheme: only light;
+      color-scheme: light dark;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid #d9b94e;
-      background: #fff59d;
-      color: #3e2e05;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      background: rgba(234, 179, 8, 0.14);
+      color: inherit;
       font: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      transition: background-color 140ms ease, scale 120ms ease;
     }
 
     .sn-launcher-btn:hover {
-      background: #ffef75;
+      background: rgba(234, 179, 8, 0.24);
     }
 
-    /* Header bar */
+    .sn-launcher-btn:active {
+      scale: 0.97;
+    }
+
+    /* =====================================================================
+       Single Compact Header Bar
+       ===================================================================== */
     .sn-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 12px;
-      background: var(--sn-header);
-      border-bottom: 1px solid var(--sn-border);
+      padding: 6px 8px 6px 10px;
+      border-bottom: 1px solid var(--sn-divider);
       flex-shrink: 0;
+      min-height: 36px;
+    }
+
+    .sn-card.sn-is-collapsed .sn-header {
+      border-bottom: none;
     }
 
     .sn-header-left {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
       gap: 6px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
-    .sn-title {
-      font-weight: 700;
-      font-size: 13.5px;
+    .sn-meta-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px 3px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--sn-ink);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
       white-space: nowrap;
+      transition: background-color 140ms ease, scale 120ms ease;
     }
 
-    .sn-pill {
+    .sn-meta-trigger:hover {
+      background: var(--sn-hover);
+    }
+
+    .sn-meta-trigger:active {
+      scale: 0.97;
+    }
+
+    .sn-meta-trigger.has-category {
+      background: var(--sn-cat-bg);
+      color: var(--sn-cat-fg);
+    }
+
+    .sn-meta-trigger.has-category:hover {
+      filter: brightness(0.95);
+    }
+
+    .sn-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--sn-stripe);
+      flex-shrink: 0;
+    }
+
+    .sn-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--sn-hover);
+      color: var(--sn-muted);
+      flex-shrink: 0;
+    }
+
+    .sn-pill-resolved {
       display: inline-flex;
       align-items: center;
       padding: 1px 7px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
-      background: var(--sn-pill-bg);
-      color: var(--sn-pill-fg);
-      white-space: nowrap;
+      background: rgba(34, 197, 94, 0.18);
+      color: #16a34a;
+      flex-shrink: 0;
     }
 
-    .sn-pill-category {
-      background: var(--sn-cat-bg);
-      color: var(--sn-cat-fg);
-      font-weight: 700;
-    }
-
-    .sn-pill-resolved {
-      background: #2e7d32;
-      color: #ffffff;
+    @media (prefers-color-scheme: dark) {
+      .sn-card[data-theme="auto"] .sn-pill-resolved {
+        color: #86efac;
+      }
     }
 
     .sn-collapsed-preview {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--sn-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 280px;
+      min-width: 0;
     }
 
     .sn-header-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       flex-shrink: 0;
     }
 
@@ -501,120 +732,136 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 4px 8px;
+      width: 26px;
+      height: 26px;
+      padding: 0;
       border-radius: 6px;
       border: 1px solid transparent;
       background: transparent;
-      color: var(--sn-ink);
+      color: var(--sn-muted);
       font: inherit;
-      font-size: 12px;
-      font-weight: 600;
       cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, scale 120ms ease;
     }
 
     .sn-icon-btn:hover {
-      background: rgba(0, 0, 0, 0.08);
+      background: var(--sn-hover);
+      color: var(--sn-ink);
     }
 
-    .sn-icon-btn:focus-visible,
-    .sn-btn:focus-visible,
-    .sn-textarea:focus-visible,
-    .sn-select:focus-visible,
-    .sn-color-dot:focus-visible,
-    .sn-launcher-btn:focus-visible {
-      outline: 2px solid var(--sn-accent);
-      outline-offset: 1px;
+    .sn-icon-btn:active {
+      scale: 0.94;
+    }
+
+    .sn-icon-btn.is-active {
+      color: #16a34a;
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .sn-icon-btn.sn-danger-icon:hover {
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
     }
 
     .sn-icon-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: wait;
     }
 
-    .sn-close-btn {
-      font-size: 16px;
-      line-height: 1;
-      padding: 3px 7px;
-    }
-
-    .sn-close-btn:hover {
-      background: rgba(185, 28, 28, 0.14);
-      color: #991b1b;
+    :where(button, textarea, input):focus-visible {
+      outline: 2px solid var(--sn-accent);
+      outline-offset: 2px;
     }
 
     .sn-subject-bar {
-      padding: 5px 12px;
-      font-size: 12px;
+      padding: 4px 12px;
+      font-size: 11.5px;
       color: var(--sn-muted);
-      background: rgba(255, 255, 255, 0.45);
-      border-bottom: 1px solid var(--sn-border);
+      border-bottom: 1px solid var(--sn-divider);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       flex-shrink: 0;
     }
 
-    /* Category & Color toolbar */
-    .sn-meta-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 6px 12px;
-      background: rgba(255, 255, 255, 0.42);
-      border-bottom: 1px solid var(--sn-border);
-      flex-shrink: 0;
+    /* =====================================================================
+       Native Popover Menus (Color/Category picker & Overflow menu)
+       ===================================================================== */
+    .sn-popover {
+      inset: auto;
+      margin: 4px 0 0 0;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--sn-border);
+      background: var(--sn-popover);
+      color: var(--sn-ink);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 12.5px;
     }
 
-    .sn-category-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
+    .sn-popover-left {
+      position-area: bottom span-right;
+      transform-origin: top left;
+      width: 236px;
     }
 
-    .sn-meta-label {
-      font-size: 11.5px;
+    .sn-popover-right {
+      position-area: bottom span-left;
+      transform-origin: top right;
+      min-width: 185px;
+      padding: 4px;
+    }
+
+    .sn-popover:is(:popover-open, .\\:popover-open) {
+      animation: sn-fade-in 140ms ease-out both;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .sn-popover:is(:popover-open, .\\:popover-open) {
+        animation: sn-pop-grow 180ms ease-out both, sn-fade-in 140ms ease-out both;
+      }
+    }
+
+    @keyframes sn-pop-grow {
+      from {
+        scale: 0.94;
+      }
+    }
+
+    @keyframes sn-fade-in {
+      from {
+        opacity: 0;
+      }
+    }
+
+    .sn-pop-section-label {
+      font-size: 11px;
       font-weight: 600;
       color: var(--sn-muted);
-    }
-
-    .sn-select {
-      color-scheme: only light;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--sn-input-border);
-      background: var(--sn-input-bg);
-      color: var(--sn-ink);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      max-width: 175px;
-      cursor: pointer;
-    }
-
-    .sn-select:disabled {
-      opacity: 0.6;
-      cursor: wait;
+      margin: 2px 2px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .sn-color-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding: 2px 2px 8px;
+      border-bottom: 1px solid var(--sn-divider);
+      margin-bottom: 8px;
     }
 
     .sn-color-dot {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       padding: 0;
       border-radius: 999px;
-      border: 2px solid var(--dot-border, #666);
-      background: var(--dot-bg, #facc15);
+      border: 2px solid transparent;
+      background: var(--dot-bg, #eab308);
       cursor: pointer;
-      transition: transform 120ms ease, box-shadow 120ms ease;
+      transition: transform 130ms ease, box-shadow 130ms ease;
     }
 
     .sn-color-dot:hover {
@@ -622,57 +869,105 @@
     }
 
     .sn-color-dot[aria-pressed="true"] {
-      transform: scale(1.15);
-      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--dot-border, #333);
+      transform: scale(1.1);
+      box-shadow: 0 0 0 2px var(--sn-popover), 0 0 0 4px var(--dot-bg, #eab308);
     }
 
-    .sn-color-dot:disabled {
-      opacity: 0.55;
-      cursor: wait;
+    .sn-cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
     }
 
-    /* Body & comment stream */
+    .sn-cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--sn-border);
+      background: transparent;
+      color: var(--sn-ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .sn-cat-chip:hover {
+      background: var(--sn-hover);
+    }
+
+    .sn-cat-chip[aria-pressed="true"] {
+      background: var(--sn-cat-bg);
+      border-color: var(--sn-stripe);
+      color: var(--sn-cat-fg);
+      font-weight: 600;
+    }
+
+    .sn-cat-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .sn-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--sn-ink);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+
+    .sn-menu-item:hover {
+      background: var(--sn-hover);
+    }
+
+    .sn-menu-item.sn-menu-danger {
+      color: #ef4444;
+    }
+
+    .sn-menu-item.sn-menu-danger:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .sn-menu-sep {
+      height: 1px;
+      background: var(--sn-divider);
+      margin: 4px 2px;
+    }
+
+    /* =====================================================================
+       Body & Flat Comment Timeline (zero box-in-box clutter)
+       ===================================================================== */
     .sn-body {
-      padding: 10px 12px 12px 12px;
+      padding: 6px 12px 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
       overflow-y: auto;
       flex: 1 1 auto;
-      scrollbar-color: var(--sn-scroll-thumb) var(--sn-scroll-track);
     }
 
     .sn-error {
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-radius: 6px;
-      background: #fee2e2;
-      border: 1px solid #ef4444;
-      color: #7f1d1d;
-      font-size: 12.5px;
-    }
-
-    .sn-hint {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px dashed var(--sn-border);
-      color: var(--sn-muted);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #ef4444;
       font-size: 12px;
-    }
-
-    .sn-hint-dismiss {
-      border: none;
-      background: transparent;
-      color: var(--sn-ink);
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0 4px;
-      line-height: 1.2;
-      flex-shrink: 0;
     }
 
     .sn-delete-banner {
@@ -682,50 +977,67 @@
       gap: 8px;
       flex-wrap: wrap;
       padding: 7px 10px;
-      border-radius: 6px;
-      background: #fee2e2;
-      border: 1px solid #ef4444;
-      color: #7f1d1d;
-      font-size: 12.5px;
+      border-radius: 7px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--sn-ink);
+      font-size: 12px;
     }
 
-    .sn-delete-btn:hover {
-      background: rgba(185, 28, 28, 0.14);
-      color: #991b1b;
+    .sn-hint {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: var(--sn-surface);
+      color: var(--sn-muted);
+      font-size: 11.5px;
+    }
+
+    .sn-hint-dismiss {
+      border: none;
+      background: transparent;
+      color: var(--sn-muted);
+      cursor: pointer;
+      padding: 0 3px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .sn-hint-dismiss:hover {
+      color: var(--sn-ink);
     }
 
     .sn-resolved-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px;
+      padding: 4px 8px;
       border-radius: 6px;
-      background: #dff0d8;
-      color: #1f5322;
-      font-size: 12.5px;
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--sn-muted);
+      font-size: 11.5px;
     }
 
     .sn-empty {
-      padding: 6px 2px;
+      padding: 4px 2px 2px;
       color: var(--sn-muted);
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .sn-comments {
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
 
     .sn-comment {
-      background: rgba(255, 255, 255, 0.68);
-      border: 1px solid var(--sn-border);
-      border-radius: 7px;
-      padding: 8px 10px;
+      padding: 7px 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 2px;
+    }
+
+    .sn-comment + .sn-comment {
+      border-top: 1px solid var(--sn-divider);
     }
 
     .sn-comment-head {
@@ -733,6 +1045,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-height: 22px;
     }
 
     .sn-comment-author-wrap {
@@ -743,13 +1056,13 @@
     }
 
     .sn-avatar {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 700;
       flex-shrink: 0;
       letter-spacing: 0.02em;
@@ -759,13 +1072,13 @@
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
 
     .sn-author-name {
-      font-weight: 700;
-      font-size: 13px;
+      font-weight: 600;
+      font-size: 12.5px;
       color: var(--sn-ink);
     }
 
@@ -776,34 +1089,52 @@
 
     .sn-edited-tag {
       font-size: 11px;
-      font-style: italic;
       color: var(--sn-muted);
+      opacity: 0.85;
     }
 
+    /* Hover + focus-within reveal per natural-interactions */
     .sn-comment-actions {
       display: flex;
       align-items: center;
       gap: 2px;
       flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 130ms ease;
+    }
+
+    .sn-comment:hover .sn-comment-actions,
+    .sn-comment:focus-within .sn-comment-actions,
+    .sn-comment-actions.is-pinned {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .sn-comment-actions {
+        opacity: 1;
+      }
     }
 
     .sn-comment-text {
       white-space: pre-wrap;
       word-break: break-word;
       color: var(--sn-ink);
-      padding-left: 31px;
-      font-size: 13.5px;
+      padding-left: 27px;
+      font-size: 13px;
+      line-height: 1.45;
     }
 
     .sn-confirm-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: #7f1d1d;
+      gap: 5px;
+      font-size: 11.5px;
+      color: #ef4444;
     }
 
-    /* Composer & edit forms */
+    /* =====================================================================
+       Lean 1-Line Inline Composer Pill & Inline Edit Form
+       ===================================================================== */
     .sn-form {
       display: flex;
       flex-direction: column;
@@ -811,97 +1142,158 @@
     }
 
     .sn-composer {
-      padding-top: 8px;
-      border-top: 1px solid var(--sn-border);
+      padding-top: 6px;
+      border-top: 1px solid var(--sn-divider);
     }
 
-    .sn-textarea {
-      color-scheme: only light;
+    .sn-composer-pill {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 5px 5px 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--sn-border);
+      background: var(--sn-surface);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .sn-composer-pill:focus-within {
+      border-color: var(--sn-stripe);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--sn-stripe) 22%, transparent);
+    }
+
+    .sn-composer-input {
       field-sizing: content;
       width: 100%;
       height: auto;
-      min-block-size: 2.6lh;
-      max-block-size: 9lh;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--sn-input-border);
-      background: var(--sn-input-bg);
+      min-block-size: 1.45lh;
+      max-block-size: 7lh;
+      padding: 2px 0;
+      border: none;
+      background: transparent;
       color: var(--sn-ink);
       font: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: none;
+    }
+
+    .sn-composer-input:focus {
+      outline: none;
+    }
+
+    .sn-composer-input::placeholder {
+      color: var(--sn-muted);
+      opacity: 0.85;
+    }
+
+    .sn-send-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 6px;
+      border: none;
+      background: var(--sn-send-bg);
+      color: var(--sn-send-fg);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: filter 130ms ease, scale 120ms ease, opacity 130ms ease;
+    }
+
+    .sn-send-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .sn-send-btn:active {
+      scale: 0.94;
+    }
+
+    .sn-send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sn-edit-textarea {
+      field-sizing: content;
+      width: calc(100% - 27px);
+      height: auto;
+      min-block-size: 2lh;
+      max-block-size: 8lh;
+      margin-left: 27px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--sn-border);
+      background: var(--sn-surface);
+      color: var(--sn-ink);
+      font: inherit;
+      font-size: 13px;
       line-height: 1.45;
       resize: vertical;
     }
 
-    .sn-textarea::placeholder {
-      color: var(--sn-muted);
-      opacity: 0.78;
-    }
-
-    .sn-form-footer {
+    .sn-edit-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding-left: 27px;
       flex-wrap: wrap;
     }
 
     .sn-shortcut-hint {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--sn-muted);
     }
 
     .sn-btn-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .sn-btn {
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 6px;
-      border: 1px solid var(--sn-btn-border);
-      background: var(--sn-btn-bg);
-      color: var(--sn-btn-fg);
+      border: 1px solid transparent;
+      background: var(--sn-send-bg);
+      color: var(--sn-send-fg);
       font: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
+      transition: filter 120ms ease, scale 120ms ease;
     }
 
     .sn-btn:hover {
-      background: var(--sn-btn-hover);
+      filter: brightness(1.08);
+    }
+
+    .sn-btn:active {
+      scale: 0.96;
     }
 
     .sn-btn:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
     .sn-btn-secondary {
-      background: rgba(255, 255, 255, 0.85);
+      background: var(--sn-surface);
       border-color: var(--sn-border);
       color: var(--sn-ink);
-      font-weight: 600;
-    }
-
-    .sn-btn-secondary:hover {
-      background: #ffffff;
     }
 
     .sn-btn-danger {
       background: #dc2626;
-      border-color: #b91c1c;
       color: #ffffff;
-    }
-
-    .sn-btn-danger:hover {
-      background: #b91c1c;
     }
 
     .sn-btn-sm {
       padding: 3px 8px;
-      font-size: 12px;
+      font-size: 11.5px;
     }
   `;
 
@@ -915,6 +1307,7 @@
    * @param {() => void} [options.onClose]
    */
   function createStickyNoteWidget({ container, mode, sendRpc, onClose }) {
+    const instanceId = ++uidCounter;
     const state = {
       context: null,
       collapsed: null,
@@ -1012,10 +1405,13 @@
       const ctx = state.context;
       if (!ctx) return;
 
+      const cardTheme = ctx.settings?.cardTheme === "paper" ? "paper" : "auto";
+
       if (!ctx.hasMessage) {
         if (mode === "popup") {
           const card = document.createElement("section");
           card.className = "sn-card sn-mode-popup";
+          card.dataset.theme = cardTheme;
           card.dataset.color = ctx.settings?.defaultColor || "yellow";
           const body = document.createElement("div");
           body.className = "sn-body";
@@ -1033,6 +1429,7 @@
         if (mode === "popup") {
           const card = document.createElement("section");
           card.className = "sn-card sn-mode-popup";
+          card.dataset.theme = cardTheme;
           card.dataset.color = "yellow";
           const body = document.createElement("div");
           body.className = "sn-body";
@@ -1052,7 +1449,6 @@
       const activeColor = getEffectiveColor(ctx);
       const activeCategory = getEffectiveCategory(ctx);
 
-      // In inline mode, respect dismissed state, displayMode & inlineBehavior
       if (mode === "inline") {
         if (state.dismissed) {
           if (settings.displayMode === "inline") {
@@ -1108,6 +1504,7 @@
 
       const card = document.createElement("section");
       card.setAttribute("aria-label", t("uiAriaLabel"));
+      card.dataset.theme = cardTheme;
       card.dataset.color = activeColor;
       const modeClass =
         mode === "popup"
@@ -1115,38 +1512,59 @@
           : settings.inlinePosition === "floating"
             ? "sn-mode-floating"
             : "sn-mode-inline";
-      card.className = `sn-card ${modeClass}${thread.resolved ? " sn-resolved" : ""}`;
+      card.className = `sn-card ${modeClass}${thread.resolved ? " sn-resolved" : ""}${
+        isCollapsed ? " sn-is-collapsed" : ""
+      }`;
 
-      // --- Header ---
+      // --- Single Compact Header Bar ---
       const header = document.createElement("header");
       header.className = "sn-header";
 
       const left = document.createElement("div");
       left.className = "sn-header-left";
 
-      const title = document.createElement("span");
-      title.className = "sn-title";
-      title.textContent = t("uiTitle");
-      left.appendChild(title);
+      // Clickable Color + Category trigger -> opens native popover
+      const metaPopoverId = `sn-meta-pop-${mode}-${instanceId}`;
+      const metaTrigger = document.createElement("button");
+      metaTrigger.type = "button";
+      metaTrigger.className = `sn-meta-trigger${activeCategory ? " has-category" : ""}`;
+      metaTrigger.setAttribute("popovertarget", metaPopoverId);
+      metaTrigger.title = t("uiColorCategoryTitle");
+      metaTrigger.disabled = state.busy;
 
-      if (activeCategory) {
-        const catPill = document.createElement("span");
-        catPill.className = "sn-pill sn-pill-category";
-        catPill.textContent = activeCategory;
-        left.appendChild(catPill);
+      const dot = document.createElement("span");
+      dot.className = "sn-status-dot";
+      dot.setAttribute("aria-hidden", "true");
+
+      const triggerLabel = document.createElement("span");
+      triggerLabel.textContent = activeCategory || t("uiTitle");
+
+      metaTrigger.append(dot, triggerLabel);
+      left.appendChild(metaTrigger);
+
+      const metaPopover = renderMetaPopover(
+        metaPopoverId,
+        ctx,
+        hasComments,
+        activeColor,
+        activeCategory
+      );
+      attachPopoverFallbackPosition(metaTrigger, metaPopover, "left");
+
+      if (hasComments) {
+        const countPill = document.createElement("span");
+        countPill.className = "sn-count-pill";
+        countPill.title =
+          thread.comments.length === 1
+            ? t("uiCommentSingular")
+            : t("uiCommentPlural", String(thread.comments.length));
+        countPill.textContent = String(thread.comments.length);
+        left.appendChild(countPill);
       }
-
-      const countPill = document.createElement("span");
-      countPill.className = "sn-pill";
-      countPill.textContent =
-        thread.comments.length === 1
-          ? t("uiCommentSingular")
-          : t("uiCommentPlural", String(thread.comments.length));
-      left.appendChild(countPill);
 
       if (thread.resolved) {
         const resPill = document.createElement("span");
-        resPill.className = "sn-pill sn-pill-resolved";
+        resPill.className = "sn-pill-resolved";
         resPill.textContent = t("uiResolvedBadge");
         left.appendChild(resPill);
       }
@@ -1162,24 +1580,17 @@
       const actions = document.createElement("div");
       actions.className = "sn-header-actions";
 
-      const refreshBtn = document.createElement("button");
-      refreshBtn.type = "button";
-      refreshBtn.className = "sn-icon-btn";
-      refreshBtn.title = t("uiRefreshTitle");
-      refreshBtn.textContent = "↻";
-      refreshBtn.disabled = state.busy;
-      refreshBtn.addEventListener("click", () => {
-        runAction({ type: "REFRESH_THREAD" });
-      });
-      actions.appendChild(refreshBtn);
-
       if (hasComments) {
         const resolveBtn = document.createElement("button");
         resolveBtn.type = "button";
-        resolveBtn.className = "sn-icon-btn";
+        resolveBtn.className = `sn-icon-btn${thread.resolved ? " is-active" : ""}`;
         resolveBtn.disabled = state.busy;
-        resolveBtn.textContent = thread.resolved ? t("uiReopen") : t("uiResolve");
         resolveBtn.title = thread.resolved ? t("uiReopenTitle") : t("uiResolveTitle");
+        resolveBtn.setAttribute(
+          "aria-label",
+          thread.resolved ? t("uiReopenTitle") : t("uiResolveTitle")
+        );
+        resolveBtn.appendChild(createIcon(thread.resolved ? "rotateCcw" : "check", 14));
         resolveBtn.addEventListener("click", () => {
           state.confirmDeleteThread = false;
           runAction({
@@ -1192,42 +1603,34 @@
           });
         });
         actions.appendChild(resolveBtn);
-
-        const deleteThreadBtn = document.createElement("button");
-        deleteThreadBtn.type = "button";
-        deleteThreadBtn.className = "sn-icon-btn sn-delete-btn";
-        deleteThreadBtn.disabled = state.busy;
-        deleteThreadBtn.textContent = t("uiDelete");
-        deleteThreadBtn.title = t("uiDeleteThreadTitle");
-        deleteThreadBtn.addEventListener("click", () => {
-          state.confirmDeleteThread = !state.confirmDeleteThread;
-          state.confirmDeleteId = null;
-          state.editingCommentId = null;
-          if (isCollapsed) {
-            state.collapsed = false;
-          }
-          render();
-        });
-        actions.appendChild(deleteThreadBtn);
       }
 
-      const settingsBtn = document.createElement("button");
-      settingsBtn.type = "button";
-      settingsBtn.className = "sn-icon-btn";
-      settingsBtn.title = t("uiSettingsTitle");
-      settingsBtn.textContent = "⚙";
-      settingsBtn.addEventListener("click", () => {
-        sendRpc({ type: "OPEN_OPTIONS" });
-      });
-      actions.appendChild(settingsBtn);
+      // Overflow menu (Refresh, Settings, Delete thread)
+      const menuPopoverId = `sn-more-pop-${mode}-${instanceId}`;
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "sn-icon-btn";
+      moreBtn.setAttribute("popovertarget", menuPopoverId);
+      moreBtn.title = t("uiMoreTitle");
+      moreBtn.setAttribute("aria-label", t("uiMoreTitle"));
+      moreBtn.disabled = state.busy;
+      moreBtn.appendChild(createIcon("more", 15));
+      actions.appendChild(moreBtn);
+
+      const menuPopover = renderOverflowPopover(menuPopoverId, hasComments, isCollapsed);
+      attachPopoverFallbackPosition(moreBtn, menuPopover, "right");
 
       if (mode === "inline") {
         const toggleBtn = document.createElement("button");
         toggleBtn.type = "button";
         toggleBtn.className = "sn-icon-btn";
         toggleBtn.setAttribute("aria-expanded", String(!isCollapsed));
-        toggleBtn.textContent = isCollapsed ? t("uiExpand") : "▴";
         toggleBtn.title = isCollapsed ? t("uiExpandTitle") : t("uiCollapseTitle");
+        toggleBtn.setAttribute(
+          "aria-label",
+          isCollapsed ? t("uiExpandTitle") : t("uiCollapseTitle")
+        );
+        toggleBtn.appendChild(createIcon(isCollapsed ? "chevronDown" : "chevronUp", 14));
         toggleBtn.addEventListener("click", () => {
           state.collapsed = !isCollapsed;
           render();
@@ -1237,10 +1640,10 @@
 
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
-      closeBtn.className = "sn-icon-btn sn-close-btn";
+      closeBtn.className = "sn-icon-btn sn-danger-icon";
       closeBtn.title = t("uiCloseTitle");
       closeBtn.setAttribute("aria-label", t("uiCloseAria"));
-      closeBtn.textContent = "×";
+      closeBtn.appendChild(createIcon("x", 14));
       closeBtn.addEventListener("click", () => {
         if (mode === "popup") {
           if (typeof onClose === "function") {
@@ -1256,7 +1659,7 @@
       actions.appendChild(closeBtn);
 
       header.append(left, actions);
-      card.appendChild(header);
+      card.append(header, metaPopover, menuPopover);
 
       if (mode === "popup" && ctx.message?.subject) {
         const subjectBar = document.createElement("div");
@@ -1270,9 +1673,6 @@
         rootEl.appendChild(card);
         return;
       }
-
-      // --- Category & Color Metadata Bar ---
-      card.appendChild(renderMetaBar(ctx, hasComments, activeColor, activeCategory));
 
       // --- Body ---
       const body = document.createElement("div");
@@ -1342,12 +1742,10 @@
       if (thread.resolved && thread.resolvedBy) {
         const resBanner = document.createElement("div");
         resBanner.className = "sn-resolved-banner";
-        const info = document.createElement("span");
-        info.textContent = t("uiResolvedBy", [
+        resBanner.textContent = t("uiResolvedBy", [
           thread.resolvedBy.name,
           formatRelativeTime(thread.resolvedAt)
         ]);
-        resBanner.appendChild(info);
         body.appendChild(resBanner);
       }
 
@@ -1360,7 +1758,8 @@
         dismissBtn.type = "button";
         dismissBtn.className = "sn-hint-dismiss";
         dismissBtn.title = t("uiDismissHintTitle");
-        dismissBtn.textContent = "×";
+        dismissBtn.setAttribute("aria-label", t("uiDismissHintTitle"));
+        dismissBtn.appendChild(createIcon("x", 12));
         dismissBtn.addEventListener("click", () => {
           runAction({ type: "DISMISS_SYNC_HINT" }, () => {
             if (state.context) state.context.syncHintDismissed = true;
@@ -1390,83 +1789,16 @@
       rootEl.appendChild(card);
     }
 
-    function renderMetaBar(ctx, hasComments, activeColor, activeCategory) {
-      const bar = document.createElement("div");
-      bar.className = "sn-meta-bar";
+    function renderMetaPopover(id, ctx, hasComments, activeColor, activeCategory) {
+      const pop = document.createElement("div");
+      pop.id = id;
+      pop.className = "sn-popover sn-popover-left";
+      pop.setAttribute("popover", "auto");
 
-      // Category selector
-      const catWrap = document.createElement("div");
-      catWrap.className = "sn-category-wrap";
+      const colorHeading = document.createElement("div");
+      colorHeading.className = "sn-pop-section-label";
+      colorHeading.textContent = t("uiColorGroupAria");
 
-      const catSelectId = `sn-category-${mode}`;
-      const catLabel = document.createElement("label");
-      catLabel.className = "sn-meta-label";
-      catLabel.htmlFor = catSelectId;
-      catLabel.textContent = t("uiCategoryLabel");
-
-      const select = document.createElement("select");
-      select.id = catSelectId;
-      select.className = "sn-select";
-      select.disabled = state.busy;
-
-      const noneOpt = document.createElement("option");
-      noneOpt.value = "";
-      noneOpt.textContent = t("uiNoCategory");
-      select.appendChild(noneOpt);
-
-      const configuredCategories = Array.isArray(ctx.settings?.categories)
-        ? ctx.settings.categories
-        : [];
-      let foundActiveInList = activeCategory === "";
-
-      for (const cat of configuredCategories) {
-        const opt = document.createElement("option");
-        opt.value = cat.label;
-        opt.textContent = cat.label;
-        if (cat.label === activeCategory) {
-          foundActiveInList = true;
-        }
-        select.appendChild(opt);
-      }
-
-      // Preserve custom categories synced from teammates even if not locally configured
-      if (!foundActiveInList && activeCategory) {
-        const customOpt = document.createElement("option");
-        customOpt.value = activeCategory;
-        customOpt.textContent = t("uiTeamCategorySuffix", activeCategory);
-        select.appendChild(customOpt);
-      }
-
-      select.value = activeCategory;
-
-      select.addEventListener("change", () => {
-        const nextCategory = select.value;
-        const matchedCat = configuredCategories.find((c) => c.label === nextCategory);
-        const nextColor = matchedCat ? matchedCat.color : activeColor;
-
-        if (!hasComments) {
-          state.draftCategory = nextCategory;
-          if (matchedCat) {
-            state.draftColor = nextColor;
-          }
-          render();
-          return;
-        }
-
-        runAction({
-          type: "UPDATE_THREAD_META",
-          accountId: ctx.message.accountId,
-          targetMessageId: ctx.message.targetMessageId,
-          targetSubject: ctx.message.subject,
-          originalMessageId: ctx.message.id,
-          category: nextCategory,
-          color: nextColor
-        });
-      });
-
-      catWrap.append(catLabel, select);
-
-      // Color swatch picker
       const colorGroup = document.createElement("div");
       colorGroup.className = "sn-color-group";
       colorGroup.setAttribute("role", "group");
@@ -1478,13 +1810,11 @@
         dot.type = "button";
         dot.className = "sn-color-dot";
         dot.style.setProperty("--dot-bg", opt.swatch);
-        dot.style.setProperty("--dot-border", opt.border);
         dot.title = t("uiColorTooltip", colorName);
         dot.setAttribute("aria-label", t("uiColorAria", colorName));
         dot.setAttribute("aria-pressed", String(activeColor === opt.key));
-        dot.disabled = state.busy;
-
         dot.addEventListener("click", () => {
+          pop.hidePopover?.();
           if (opt.key === activeColor) return;
           if (!hasComments) {
             state.draftColor = opt.key;
@@ -1500,12 +1830,132 @@
             color: opt.key
           });
         });
-
         colorGroup.appendChild(dot);
       }
 
-      bar.append(catWrap, colorGroup);
-      return bar;
+      const catHeading = document.createElement("div");
+      catHeading.className = "sn-pop-section-label";
+      catHeading.textContent = t("uiCategoryLabel").replace(/:$/, "");
+
+      const chips = document.createElement("div");
+      chips.className = "sn-cat-chips";
+
+      const configuredCategories = Array.isArray(ctx.settings?.categories)
+        ? ctx.settings.categories
+        : [];
+
+      const chipItems = [{ label: "", display: t("uiNoCategory"), color: null }];
+      let foundActive = activeCategory === "";
+      for (const cat of configuredCategories) {
+        chipItems.push({ label: cat.label, display: cat.label, color: cat.color });
+        if (cat.label === activeCategory) foundActive = true;
+      }
+      if (!foundActive && activeCategory) {
+        chipItems.push({
+          label: activeCategory,
+          display: t("uiTeamCategorySuffix", activeCategory),
+          color: activeColor
+        });
+      }
+
+      for (const item of chipItems) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "sn-cat-chip";
+        chip.setAttribute("aria-pressed", String(item.label === activeCategory));
+
+        if (item.color) {
+          const optColor = COLOR_OPTIONS.find((c) => c.key === item.color);
+          const cDot = document.createElement("span");
+          cDot.className = "sn-cat-chip-dot";
+          cDot.style.backgroundColor = optColor?.swatch || "#eab308";
+          chip.appendChild(cDot);
+        }
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = item.display;
+        chip.appendChild(labelSpan);
+
+        chip.addEventListener("click", () => {
+          pop.hidePopover?.();
+          const nextCategory = item.label;
+          const nextColor = item.color || activeColor;
+          if (!hasComments) {
+            state.draftCategory = nextCategory;
+            if (item.color) state.draftColor = nextColor;
+            render();
+            return;
+          }
+          runAction({
+            type: "UPDATE_THREAD_META",
+            accountId: ctx.message.accountId,
+            targetMessageId: ctx.message.targetMessageId,
+            targetSubject: ctx.message.subject,
+            originalMessageId: ctx.message.id,
+            category: nextCategory,
+            color: nextColor
+          });
+        });
+
+        chips.appendChild(chip);
+      }
+
+      pop.append(colorHeading, colorGroup, catHeading, chips);
+      return pop;
+    }
+
+    function renderOverflowPopover(id, hasComments, isCollapsed) {
+      const pop = document.createElement("div");
+      pop.id = id;
+      pop.className = "sn-popover sn-popover-right";
+      pop.setAttribute("popover", "auto");
+      pop.setAttribute("role", "menu");
+
+      const refreshItem = document.createElement("button");
+      refreshItem.type = "button";
+      refreshItem.className = "sn-menu-item";
+      refreshItem.setAttribute("role", "menuitem");
+      refreshItem.append(createIcon("refresh", 14), document.createTextNode(t("uiRefreshMenu")));
+      refreshItem.addEventListener("click", () => {
+        pop.hidePopover?.();
+        runAction({ type: "REFRESH_THREAD" });
+      });
+
+      const settingsItem = document.createElement("button");
+      settingsItem.type = "button";
+      settingsItem.className = "sn-menu-item";
+      settingsItem.setAttribute("role", "menuitem");
+      settingsItem.append(createIcon("settings", 14), document.createTextNode(t("uiSettingsMenu")));
+      settingsItem.addEventListener("click", () => {
+        pop.hidePopover?.();
+        sendRpc({ type: "OPEN_OPTIONS" });
+      });
+
+      pop.append(refreshItem, settingsItem);
+
+      if (hasComments) {
+        const sep = document.createElement("div");
+        sep.className = "sn-menu-sep";
+        sep.setAttribute("role", "separator");
+
+        const deleteItem = document.createElement("button");
+        deleteItem.type = "button";
+        deleteItem.className = "sn-menu-item sn-menu-danger";
+        deleteItem.setAttribute("role", "menuitem");
+        deleteItem.append(createIcon("trash", 14), document.createTextNode(t("uiDeleteMenu")));
+        deleteItem.addEventListener("click", () => {
+          pop.hidePopover?.();
+          state.confirmDeleteThread = true;
+          state.confirmDeleteId = null;
+          state.editingCommentId = null;
+          if (isCollapsed) state.collapsed = false;
+          render();
+        });
+
+        pop.append(sep, deleteItem);
+      }
+
+      return pop;
     }
 
     function renderCommentItem(comment, ctx) {
@@ -1551,10 +2001,11 @@
 
       authorWrap.append(avatar, meta);
 
+      const isConfirming = state.confirmDeleteId === comment.commentId;
       const actions = document.createElement("div");
-      actions.className = "sn-comment-actions";
+      actions.className = `sn-comment-actions${isConfirming ? " is-pinned" : ""}`;
 
-      if (state.confirmDeleteId === comment.commentId) {
+      if (isConfirming) {
         const confirmRow = document.createElement("div");
         confirmRow.className = "sn-confirm-row";
 
@@ -1597,8 +2048,9 @@
         editBtn.type = "button";
         editBtn.className = "sn-icon-btn";
         editBtn.title = t("uiEditCommentTitle");
-        editBtn.textContent = "✎";
+        editBtn.setAttribute("aria-label", t("uiEditCommentTitle"));
         editBtn.disabled = state.busy;
+        editBtn.appendChild(createIcon("pencil", 13));
         editBtn.addEventListener("click", () => {
           state.editingCommentId = comment.commentId;
           state.confirmDeleteId = null;
@@ -1607,10 +2059,11 @@
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
-        delBtn.className = "sn-icon-btn";
+        delBtn.className = "sn-icon-btn sn-danger-icon";
         delBtn.title = t("uiDeleteCommentTitle");
-        delBtn.textContent = "🗑";
+        delBtn.setAttribute("aria-label", t("uiDeleteCommentTitle"));
         delBtn.disabled = state.busy;
+        delBtn.appendChild(createIcon("trash", 13));
         delBtn.addEventListener("click", () => {
           state.confirmDeleteId = comment.commentId;
           state.editingCommentId = null;
@@ -1635,7 +2088,7 @@
 
         const textarea = document.createElement("textarea");
         textarea.id = editId;
-        textarea.className = "sn-textarea";
+        textarea.className = "sn-edit-textarea";
         textarea.value = comment.body;
         textarea.required = true;
         textarea.disabled = state.busy;
@@ -1668,7 +2121,7 @@
         attachImeSafeEnterSubmit(textarea, submitEdit);
 
         const footer = document.createElement("div");
-        footer.className = "sn-form-footer";
+        footer.className = "sn-edit-footer";
 
         const hint = document.createElement("span");
         hint.className = "sn-shortcut-hint";
@@ -1721,17 +2174,19 @@
       const form = document.createElement("form");
       form.className = "sn-form sn-composer";
 
-      const inputId = `sn-new-comment-${mode}`;
+      const inputId = `sn-new-comment-${mode}-${instanceId}`;
       const label = document.createElement("label");
       label.className = "sr-only";
       label.htmlFor = inputId;
-      label.textContent = hasComments
-        ? t("uiComposerReplyAria")
-        : t("uiComposerNewAria");
+      label.textContent = hasComments ? t("uiComposerReplyAria") : t("uiComposerNewAria");
+
+      const pill = document.createElement("div");
+      pill.className = "sn-composer-pill";
 
       const textarea = document.createElement("textarea");
       textarea.id = inputId;
-      textarea.className = "sn-textarea";
+      textarea.rows = 1;
+      textarea.className = "sn-composer-input";
       const authorLabel = ctx.currentUser?.name || t("uiYou");
       textarea.placeholder = hasComments
         ? t("uiComposerReplyPlaceholder", authorLabel)
@@ -1770,29 +2225,23 @@
       });
       attachImeSafeEnterSubmit(textarea, submitComposer);
 
-      const footer = document.createElement("div");
-      footer.className = "sn-form-footer";
-
-      const hint = document.createElement("span");
-      hint.className = "sn-shortcut-hint";
-      hint.textContent = t("uiComposerShortcutHint");
-
       const submitBtn = document.createElement("button");
       submitBtn.type = "submit";
-      submitBtn.className = "sn-btn";
+      submitBtn.className = "sn-send-btn";
       submitBtn.disabled = state.busy;
-      submitBtn.textContent = state.busy
-        ? t("uiSyncing")
-        : hasComments
-          ? t("uiReplyBtn")
-          : t("uiCommentBtn");
+      submitBtn.title = t("uiSendTitle");
+      submitBtn.setAttribute(
+        "aria-label",
+        hasComments ? t("uiReplyBtn") : t("uiCommentBtn")
+      );
+      submitBtn.appendChild(createIcon("send", 14));
       submitBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
         submitComposer();
       });
 
-      footer.append(hint, submitBtn);
-      form.append(label, textarea, footer);
+      pill.append(textarea, submitBtn);
+      form.append(label, pill);
 
       form.addEventListener("submit", (ev) => {
         ev.preventDefault();
